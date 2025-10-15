@@ -68,3 +68,71 @@ fn test_specifier_qualifier_list_display() {
         .build();
     assert_eq!(format!("{}", sql), "int const");
 }
+
+#[test]
+fn test_valid_identifiers() {
+    // Valid identifiers
+    assert!(Identifier::is_valid_identifier("a").is_ok());
+    assert!(Identifier::is_valid_identifier("abc").is_ok());
+    assert!(Identifier::is_valid_identifier("a1").is_ok());
+    assert!(Identifier::is_valid_identifier("_").is_ok());
+    assert!(Identifier::is_valid_identifier("_abc").is_ok());
+    assert!(Identifier::is_valid_identifier("a_b_c").is_ok());
+    assert!(Identifier::is_valid_identifier("x123").is_ok());
+    assert!(Identifier::is_valid_identifier("A").is_ok());
+    assert!(Identifier::is_valid_identifier("ABC").is_ok());
+    assert!(Identifier::is_valid_identifier("A1").is_ok());
+    assert!(Identifier::is_valid_identifier("A_B_C").is_ok());
+}
+
+#[test]
+fn test_invalid_identifiers() {
+    // Invalid identifiers
+    assert!(Identifier::is_valid_identifier("").is_err());
+    assert!(Identifier::is_valid_identifier("1abc").is_err());
+    assert!(Identifier::is_valid_identifier("123").is_err());
+    assert!(Identifier::is_valid_identifier("abc-def").is_err());
+    assert!(Identifier::is_valid_identifier("abc def").is_err());
+    assert!(Identifier::is_valid_identifier("abc.def").is_err());
+    assert!(Identifier::is_valid_identifier("abc+def").is_err());
+    assert!(Identifier::is_valid_identifier("abc/def").is_err());
+    assert!(Identifier::is_valid_identifier("abc*def").is_err());
+    assert!(Identifier::is_valid_identifier("abc=def").is_err());
+    assert!(Identifier::is_valid_identifier("abc(def)").is_err());
+    assert!(Identifier::is_valid_identifier("abc[def]").is_err());
+    assert!(Identifier::is_valid_identifier("abc{def}").is_err());
+    assert!(Identifier::is_valid_identifier("abc|def").is_err());
+    assert!(Identifier::is_valid_identifier("abc&def").is_err());
+    assert!(Identifier::is_valid_identifier("abc^def").is_err());
+    assert!(Identifier::is_valid_identifier("abc%def").is_err());
+    assert!(Identifier::is_valid_identifier("abc#def").is_err());
+    assert!(Identifier::is_valid_identifier("abc@def").is_err());
+    assert!(Identifier::is_valid_identifier("abc!def").is_err());
+    assert!(Identifier::is_valid_identifier("abc~def").is_err());
+    assert!(Identifier::is_valid_identifier("abc`def").is_err());
+    assert!(Identifier::is_valid_identifier("abc\"def").is_err());
+    assert!(Identifier::is_valid_identifier("abc'def").is_err());
+    assert!(Identifier::is_valid_identifier("abc;def").is_err());
+    assert!(Identifier::is_valid_identifier("abc:def").is_err());
+    assert!(Identifier::is_valid_identifier("abc<def").is_err());
+    assert!(Identifier::is_valid_identifier("abc>def").is_err());
+    assert!(Identifier::is_valid_identifier("abc?def").is_err());
+    assert!(Identifier::is_valid_identifier("abc,def").is_err());
+    assert!(Identifier::is_valid_identifier("abc.def").is_err());
+}
+
+#[test]
+fn test_identifier_try_from() {
+    // Valid
+    assert!(Identifier::try_from("valid").is_ok());
+    assert!(Identifier::try_from("_underscore").is_ok());
+    assert!(Identifier::try_from("a123").is_ok());
+    assert!(Identifier::try_from("a123$1234").is_ok());
+    assert!(Identifier::try_from("__").is_ok());
+    assert!(Identifier::try_from("_$").is_ok());
+
+    // Invalid
+    assert!(Identifier::try_from("").is_err());
+    assert!(Identifier::try_from("123invalid").is_err());
+    assert!(Identifier::try_from("invalid-name").is_err());
+}

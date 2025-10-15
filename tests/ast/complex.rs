@@ -65,15 +65,15 @@ fn test_function_pointer_returning_function_pointer() {
                                 .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
                                 .build(),
                         )
-                        .declarator(Some(ParameterDeclarator::Declarator(
-                            Declarator::builder()
+                        .declarator(Some(ParameterDeclarator::Abstract(
+                            AbstractDeclarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
                                         .qualifiers(VectorSync::new_sync())
                                         .next(None)
                                         .build(),
                                 ))
-                                .direct(DirectDeclarator::Identifier(Intern::new("".to_string())))
+                                .direct(None)
                                 .build(),
                         )))
                         .build(),
@@ -91,9 +91,9 @@ fn test_function_pointer_returning_function_pointer() {
                     .next(None)
                     .build(),
             ))
-            .direct(DirectDeclarator::Identifier(Intern::new(
-                "complex".to_string(),
-            )))
+            .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                "complex".parse().unwrap(),
+            ))))
             .build(),
     ));
 
@@ -402,7 +402,9 @@ fn test_duffs_device() {
                                         .next(None)
                                         .build(),
                                 ))
-                                .direct(DirectDeclarator::Identifier(Intern::new("to".to_string())))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "to".parse().unwrap(),
+                                ))))
                                 .build(),
                         )))
                         .build(),
@@ -422,9 +424,9 @@ fn test_duffs_device() {
                                         .next(None)
                                         .build(),
                                 ))
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "from".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "from".parse().unwrap(),
+                                ))))
                                 .build(),
                         )))
                         .build(),
@@ -439,9 +441,9 @@ fn test_duffs_device() {
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "count".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "count".parse().unwrap(),
+                                ))))
                                 .build(),
                         )))
                         .build(),
@@ -457,7 +459,7 @@ fn test_duffs_device() {
                 op: UnaryOperator::Dereference,
                 arg: Intern::new(Expression::Unary {
                     op: UnaryOperator::Inc { post: true },
-                    arg: Intern::new(Expression::Identifier(Intern::new("to".to_string()))),
+                    arg: Intern::new(Expression::Identifier(Intern::new("to".parse().unwrap()))),
                 }),
             }),
             op: BinaryOperator::Assign,
@@ -465,7 +467,7 @@ fn test_duffs_device() {
                 op: UnaryOperator::Dereference,
                 arg: Intern::new(Expression::Unary {
                     op: UnaryOperator::Inc { post: true },
-                    arg: Intern::new(Expression::Identifier(Intern::new("from".to_string()))),
+                    arg: Intern::new(Expression::Identifier(Intern::new("from".parse().unwrap()))),
                 }),
             }),
         })
@@ -527,7 +529,7 @@ fn test_duffs_device() {
         cond: Expression::Binary {
             left: Intern::new(Expression::Unary {
                 op: UnaryOperator::Dec { post: false },
-                arg: Intern::new(Expression::Identifier(Intern::new("n".to_string()))),
+                arg: Intern::new(Expression::Identifier(Intern::new("n".parse().unwrap()))),
             }),
             op: BinaryOperator::Gt,
             right: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
@@ -552,9 +554,9 @@ fn test_duffs_device() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "send".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "send".parse().unwrap(),
+                    )))),
                     params,
                 })
                 .build(),
@@ -571,9 +573,9 @@ fn test_duffs_device() {
                             .declarator(
                                 Declarator::builder()
                                     .pointer(None)
-                                    .direct(DirectDeclarator::Identifier(Intern::new(
-                                        "n".to_string()
-                                    )))
+                                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                        "n".parse().unwrap()
+                                    ))))
                                     .build()
                             )
                             .initializer(Some(Initializer::Expression(Intern::new(
@@ -581,7 +583,7 @@ fn test_duffs_device() {
                                     left: Intern::new(Expression::Factor(Intern::new(
                                         Expression::Binary {
                                             left: Intern::new(Expression::Identifier(Intern::new(
-                                                "count".to_string(),
+                                                "count".parse().unwrap(),
                                             ))),
                                             op: BinaryOperator::Add,
                                             right: Intern::new(Expression::Constant(
@@ -600,7 +602,9 @@ fn test_duffs_device() {
                 }])
                 .statements(VectorSync::new_sync().push_back(Statement::Switch {
                     cond: Expression::Binary {
-                        left: Intern::new(Expression::Identifier(Intern::new("count".to_string()))),
+                        left: Intern::new(Expression::Identifier(Intern::new(
+                            "count".parse().unwrap(),
+                        ))),
                         op: BinaryOperator::Mod,
                         right: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
                             "8".to_string(),
@@ -651,7 +655,7 @@ fn test_extremely_nested_ternary_expressions() {
 
     // Helper function to create identifier expressions more concisely
     let id = |name: &str| -> Intern<Expression> {
-        Intern::new(Expression::Identifier(Intern::new(name.to_string())))
+        Intern::new(Expression::Identifier(Intern::new(name.parse().unwrap())))
     };
 
     // Helper function to create binary expressions
@@ -781,12 +785,14 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                                 ))
                                 .build(),
                         ),
-                        expr: Intern::new(Expression::Identifier(Intern::new("ptr".to_string()))),
+                        expr: Intern::new(Expression::Identifier(Intern::new(
+                            "ptr".parse().unwrap(),
+                        ))),
                     }),
                     op: BinaryOperator::Add,
                     right: Intern::new(Expression::Binary {
                         left: Intern::new(Expression::Identifier(Intern::new(
-                            "offset".to_string(),
+                            "offset".parse().unwrap(),
                         ))),
                         op: BinaryOperator::Mul,
                         right: Intern::new(Expression::SizeofType(Intern::new(
@@ -796,7 +802,9 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                                         .specifiers(vector_sync![Specifier::Type(
                                             TypeSpecifier::Struct(
                                                 StructOrUnionSpecifier::builder()
-                                                    .name(Some(Intern::new("data".to_string())))
+                                                    .name(Some(Intern::new(
+                                                        "data".parse().unwrap()
+                                                    )))
                                                     .declarations(None)
                                                     .build(),
                                             )
@@ -811,7 +819,9 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
             }),
         }),
         op: BinaryOperator::Assign,
-        right: Intern::new(Expression::Identifier(Intern::new("value".to_string()))),
+        right: Intern::new(Expression::Identifier(Intern::new(
+            "value".parse().unwrap(),
+        ))),
     };
 
     assert_eq!(

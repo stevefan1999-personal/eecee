@@ -7,30 +7,30 @@ use rpds::{VectorSync, vector_sync};
 #[test]
 fn test_enumerator() {
     let enum1 = Enumerator::builder()
-        .name(Intern::new("RED".to_string()))
+        .name(Intern::new("RED".parse().unwrap()))
         .value(None)
         .build();
-    assert_eq!(enum1.name.as_ref(), "RED");
+    assert_eq!(enum1.name.as_str(), "RED");
 
     let enum2 = Enumerator::builder()
-        .name(Intern::new("GREEN".to_string()))
+        .name(Intern::new("GREEN".parse().unwrap()))
         .value(Some(Intern::new(Expression::Any(Intern::new(
             "1".to_string(),
         )))))
         .build();
-    assert_eq!(enum2.name.as_ref(), "GREEN");
+    assert_eq!(enum2.name.as_str(), "GREEN");
 }
 
 #[test]
 fn test_enum_with_explicit_values() {
     // enum status { OK = 0, ERROR = -1, PENDING = 100 };
     let enum_spec = EnumSpecifier::builder()
-        .name(Some(Intern::new("status".to_string())))
+        .name(Some(Intern::new("status".parse().unwrap())))
         .enumerators(Some(
             VectorSync::new_sync()
                 .push_back(
                     Enumerator::builder()
-                        .name(Intern::new("OK".to_string()))
+                        .name(Intern::new("OK".parse().unwrap()))
                         .value(Some(Intern::new(Expression::Constant(Constant::Integer(
                             Intern::new("0".to_string()),
                         )))))
@@ -38,7 +38,7 @@ fn test_enum_with_explicit_values() {
                 )
                 .push_back(
                     Enumerator::builder()
-                        .name(Intern::new("ERROR".to_string()))
+                        .name(Intern::new("ERROR".parse().unwrap()))
                         .value(Some(Intern::new(Expression::Unary {
                             op: UnaryOperator::Neg,
                             arg: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
@@ -49,7 +49,7 @@ fn test_enum_with_explicit_values() {
                 )
                 .push_back(
                     Enumerator::builder()
-                        .name(Intern::new("PENDING".to_string()))
+                        .name(Intern::new("PENDING".parse().unwrap()))
                         .value(Some(Intern::new(Expression::Constant(Constant::Integer(
                             Intern::new("100".to_string()),
                         )))))
@@ -76,7 +76,7 @@ fn test_enum_with_explicit_values() {
 fn test_complex_struct_with_bitfields() {
     // struct packet { unsigned int type:4; unsigned int flags:4; char data[256]; };
     let struct_spec = StructOrUnionSpecifier::builder()
-        .name(Some(Intern::new("packet".to_string())))
+        .name(Some(Intern::new("packet".parse().unwrap())))
         .declarations(Some(
             VectorSync::new_sync()
                 .push_back(StructDeclaration::Declaration {
@@ -91,9 +91,9 @@ fn test_complex_struct_with_bitfields() {
                         .push_back(StructDeclarator::Declarator {
                             declarator: Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "type".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "type".parse().unwrap(),
+                                ))))
                                 .build(),
                             bitfield_width: Some(Intern::new(Expression::Constant(
                                 Constant::Integer(Intern::new("4".to_string())),
@@ -102,9 +102,9 @@ fn test_complex_struct_with_bitfields() {
                         .push_back(StructDeclarator::Declarator {
                             declarator: Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "flags".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "flags".parse().unwrap(),
+                                ))))
                                 .build(),
                             bitfield_width: Some(Intern::new(Expression::Constant(
                                 Constant::Integer(Intern::new("4".to_string())),
@@ -119,8 +119,8 @@ fn test_complex_struct_with_bitfields() {
                         declarator: Declarator::builder()
                             .pointer(None)
                             .direct(DirectDeclarator::Array {
-                                declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                                    "data".to_string(),
+                                declarator: Intern::new(DirectDeclarator::Identifier(Some(
+                                    Intern::new("data".parse().unwrap(),)
                                 ))),
                                 qualifiers: VectorSync::new_sync(),
                                 size: ArraySize::Expression(Intern::new(Expression::Constant(
@@ -156,7 +156,7 @@ fn test_struct_anonymous_union() {
         SpecifierList::builder()
             .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Union(
                 StructOrUnionSpecifier::builder()
-                    .name(Some(Intern::new("data".to_string())))
+                    .name(Some(Intern::new("data".parse().unwrap())))
                     .declarations(None)
                     .build(),
             ))])
@@ -193,9 +193,9 @@ fn test_struct_without_name() {
             declarators: vector_sync![StructDeclarator::Declarator {
                 declarator: Declarator::builder()
                     .pointer(None)
-                    .direct(DirectDeclarator::Identifier(Intern::new(
-                        "field".to_string()
-                    )))
+                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                        "field".parse().unwrap()
+                    ))))
                     .build(),
                 bitfield_width: None,
             }],
@@ -216,13 +216,13 @@ fn test_enum_without_name() {
             VectorSync::new_sync()
                 .push_back(
                     Enumerator::builder()
-                        .name(Intern::new("A".to_string()))
+                        .name(Intern::new("A".parse().unwrap()))
                         .value(None)
                         .build(),
                 )
                 .push_back(
                     Enumerator::builder()
-                        .name(Intern::new("B".to_string()))
+                        .name(Intern::new("B".parse().unwrap()))
                         .value(Some(Intern::new(Expression::Constant(Constant::Integer(
                             Intern::new("10".to_string()),
                         )))))
@@ -240,7 +240,7 @@ fn test_enum_without_name() {
 fn test_struct_static_assert() {
     // Test StructDeclaration::StaticAssert in a struct (lines 794-796)
     let struct_with_assert = StructOrUnionSpecifier::builder()
-        .name(Some(Intern::new("validated".to_string())))
+        .name(Some(Intern::new("validated".parse().unwrap())))
         .declarations(Some(
             VectorSync::new_sync()
                 .push_back(StructDeclaration::Declaration {
@@ -250,9 +250,9 @@ fn test_struct_static_assert() {
                     declarators: vector_sync![StructDeclarator::Declarator {
                         declarator: Declarator::builder()
                             .pointer(None)
-                            .direct(DirectDeclarator::Identifier(Intern::new(
-                                "value".to_string()
-                            )))
+                            .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                "value".parse().unwrap()
+                            ))))
                             .build(),
                         bitfield_width: None,
                     }],
@@ -301,7 +301,9 @@ fn test_struct_declaration_display() {
         declarators: vector_sync![StructDeclarator::Declarator {
             declarator: Declarator::builder()
                 .pointer(None)
-                .direct(DirectDeclarator::Identifier(Intern::new("x".to_string())))
+                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                    "x".parse().unwrap()
+                ))))
                 .build(),
             bitfield_width: None,
         }],
@@ -315,10 +317,10 @@ fn test_struct_declaration_display() {
 fn test_enum_specifier_display() {
     // Test EnumSpecifier Display trait (lines 867, 870)
     let enum_spec = EnumSpecifier::builder()
-        .name(Some(Intern::new("color".to_string())))
+        .name(Some(Intern::new("color".parse().unwrap())))
         .enumerators(Some(vector_sync![
             Enumerator::builder()
-                .name(Intern::new("RED".to_string()))
+                .name(Intern::new("RED".parse().unwrap()))
                 .value(None)
                 .build()
         ]))

@@ -10,7 +10,7 @@ fn test_translation_unit() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
         .build();
 
-    let direct = DirectDeclarator::Identifier(Intern::new("x".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
     let init_decl = InitDeclarator::builder()
@@ -57,8 +57,8 @@ fn test_complete_translation_unit() {
                                     .push_back(StructDeclarator::Declarator {
                                         declarator: Declarator::builder()
                                             .pointer(None)
-                                            .direct(DirectDeclarator::Identifier(Intern::new(
-                                                "x".to_string(),
+                                            .direct(DirectDeclarator::Identifier(Some(
+                                                Intern::new("x".parse().unwrap(),)
                                             )))
                                             .build(),
                                         bitfield_width: None,
@@ -66,8 +66,8 @@ fn test_complete_translation_unit() {
                                     .push_back(StructDeclarator::Declarator {
                                         declarator: Declarator::builder()
                                             .pointer(None)
-                                            .direct(DirectDeclarator::Identifier(Intern::new(
-                                                "y".to_string(),
+                                            .direct(DirectDeclarator::Identifier(Some(
+                                                Intern::new("y".parse().unwrap(),)
                                             )))
                                             .build(),
                                         bitfield_width: None,
@@ -82,9 +82,9 @@ fn test_complete_translation_unit() {
                 .declarator(
                     Declarator::builder()
                         .pointer(None)
-                        .direct(DirectDeclarator::Identifier(Intern::new(
-                            "Point".to_string()
-                        )))
+                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                            "Point".parse().unwrap()
+                        ))))
                         .build()
                 )
                 .initializer(None)
@@ -106,7 +106,9 @@ fn test_complete_translation_unit() {
                 .declarator(
                     Declarator::builder()
                         .pointer(None)
-                        .direct(DirectDeclarator::Identifier(Intern::new("MAX".to_string())))
+                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                            "MAX".parse().unwrap()
+                        ))))
                         .build()
                 )
                 .initializer(Some(Initializer::Expression(Intern::new(
@@ -126,9 +128,9 @@ fn test_complete_translation_unit() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "add".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "add".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(
                             VectorSync::new_sync()
@@ -144,8 +146,8 @@ fn test_complete_translation_unit() {
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "a".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("a".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -163,8 +165,8 @@ fn test_complete_translation_unit() {
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "b".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("b".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -182,9 +184,13 @@ fn test_complete_translation_unit() {
                 .declarations(VectorSync::new_sync())
                 .statements(vector_sync![Statement::Return {
                     value: Some(Expression::Binary {
-                        left: Intern::new(Expression::Identifier(Intern::new("a".to_string()))),
+                        left: Intern::new(Expression::Identifier(Intern::new(
+                            "a".parse().unwrap()
+                        ))),
                         op: BinaryOperator::Add,
-                        right: Intern::new(Expression::Identifier(Intern::new("b".to_string()))),
+                        right: Intern::new(Expression::Identifier(Intern::new(
+                            "b".parse().unwrap()
+                        ))),
                     }),
                 }])
                 .build(),

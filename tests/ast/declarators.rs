@@ -32,13 +32,13 @@ fn test_pointer_chain_display() {
 
 #[test]
 fn test_direct_declarator_identifier() {
-    let decl = DirectDeclarator::Identifier(Intern::new("foo".to_string()));
+    let decl = DirectDeclarator::Identifier(Some(Intern::new("foo".parse().unwrap())));
     assert_eq!(format!("{}", decl), "foo");
 }
 
 #[test]
 fn test_direct_declarator_array() {
-    let id = DirectDeclarator::Identifier(Intern::new("arr".to_string()));
+    let id = DirectDeclarator::Identifier(Some(Intern::new("arr".parse().unwrap())));
     let arr = DirectDeclarator::Array {
         declarator: Intern::new(id),
         qualifiers: vector_sync![],
@@ -61,7 +61,7 @@ fn test_array_size_display() {
 
 #[test]
 fn test_declarator_display() {
-    let direct = DirectDeclarator::Identifier(Intern::new("x".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
     let decl = Declarator {
         pointer: None,
         direct,
@@ -71,7 +71,7 @@ fn test_declarator_display() {
 
 #[test]
 fn test_declarator_with_pointer() {
-    let direct = DirectDeclarator::Identifier(Intern::new("ptr".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("ptr".parse().unwrap())));
     let ptr = Pointer {
         qualifiers: vector_sync![],
         next: None,
@@ -150,13 +150,13 @@ fn test_direct_abstract_declarator_function() {
 fn test_old_style_function_declarator() {
     // Test DirectDeclarator::OldStyleFunction
     let old_style = DirectDeclarator::OldStyleFunction {
-        declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-            "func".to_string(),
-        ))),
+        declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+            "func".parse().unwrap(),
+        )))),
         identifiers: vector_sync![
-            Intern::new("a".to_string()),
-            Intern::new("b".to_string()),
-            Intern::new("c".to_string())
+            Intern::new("a".parse().unwrap()),
+            Intern::new("b".parse().unwrap()),
+            Intern::new("c".parse().unwrap())
         ],
     };
     assert_eq!(format!("{}", old_style), "func(a, b, c)");
@@ -247,7 +247,9 @@ fn test_declarator_array_with_pointer() {
             next: None,
         }),
         direct: DirectDeclarator::Array {
-            declarator: Intern::new(DirectDeclarator::Identifier(Intern::new("arr".to_string()))),
+            declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                "arr".parse().unwrap(),
+            )))),
             qualifiers: vector_sync![],
             size: ArraySize::Expression(Intern::new(Expression::Any(Intern::new(
                 "10".to_string(),
@@ -262,7 +264,7 @@ fn test_declarator_function_with_pointer_and_inner_declarator() {
     // Test Declarator with pointer and function where inner is Declarator
     let inner_declarator = Declarator {
         pointer: None,
-        direct: DirectDeclarator::Identifier(Intern::new("fp".to_string())),
+        direct: DirectDeclarator::Identifier(Some(Intern::new("fp".parse().unwrap()))),
     };
 
     let declarator = Declarator {
@@ -289,7 +291,7 @@ fn test_declarator_pointer_with_identifier() {
             qualifiers: vector_sync![],
             next: None,
         }),
-        direct: DirectDeclarator::Identifier(Intern::new("x".to_string())),
+        direct: DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap()))),
     };
     assert_eq!(format!("{}", declarator), "*x");
 }
@@ -304,7 +306,7 @@ fn test_declarator_pointer_with_nested_declarator() {
         }),
         direct: DirectDeclarator::Declarator(Intern::new(Declarator {
             pointer: None,
-            direct: DirectDeclarator::Identifier(Intern::new("y".to_string())),
+            direct: DirectDeclarator::Identifier(Some(Intern::new("y".parse().unwrap()))),
         })),
     };
     assert_eq!(format!("{}", declarator), "* const(y)");
@@ -319,9 +321,9 @@ fn test_declarator_function_pointer_with_identifier() {
             next: None,
         }),
         direct: DirectDeclarator::Function {
-            declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                "func".to_string(),
-            ))),
+            declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                "func".parse().unwrap(),
+            )))),
             params: ParameterTypeList {
                 parameters: vector_sync![],
                 variadic: false,

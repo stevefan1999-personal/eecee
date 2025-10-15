@@ -15,9 +15,9 @@ fn test_function_definition_display_no_params_no_body() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "foo".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "foo".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(VectorSync::new_sync())
                         .variadic(false)
@@ -54,9 +54,9 @@ fn test_function_definition_display_with_params() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "add".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "add".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(
                             VectorSync::new_sync()
@@ -72,8 +72,8 @@ fn test_function_definition_display_with_params() {
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "a".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("a".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -91,8 +91,8 @@ fn test_function_definition_display_with_params() {
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "b".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("b".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -136,9 +136,9 @@ fn test_function_definition_display_with_body() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "main".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "main".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(VectorSync::new_sync())
                         .variadic(false)
@@ -172,9 +172,9 @@ fn test_function_definition_display_complex() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "complex_func".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "complex_func".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(
                             VectorSync::new_sync()
@@ -190,8 +190,8 @@ fn test_function_definition_display_complex() {
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "a".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("a".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -214,8 +214,8 @@ fn test_function_definition_display_complex() {
                                                         .next(None)
                                                         .build(),
                                                 ))
-                                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                                    "b".to_string(),
+                                                .direct(DirectDeclarator::Identifier(Some(
+                                                    Intern::new("b".parse().unwrap()),
                                                 )))
                                                 .build(),
                                         )))
@@ -239,9 +239,9 @@ fn test_function_definition_display_complex() {
                             .declarator(
                                 Declarator::builder()
                                     .pointer(None)
-                                    .direct(DirectDeclarator::Identifier(Intern::new(
-                                        "result".to_string()
-                                    )))
+                                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                        "result".parse().unwrap()
+                                    ))))
                                     .build()
                             )
                             .initializer(Some(Initializer::Expression(Intern::new(
@@ -282,9 +282,9 @@ fn test_pretty_print_function_definition() {
             Declarator::builder()
                 .pointer(None)
                 .direct(DirectDeclarator::Function {
-                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                        "main".to_string(),
-                    ))),
+                    declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                        "main".parse().unwrap(),
+                    )))),
                     params: ParameterTypeList::builder()
                         .parameters(VectorSync::new_sync())
                         .variadic(false)

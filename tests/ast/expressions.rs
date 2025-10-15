@@ -193,7 +193,7 @@ fn test_expr_display_array_access() {
 
 #[test]
 fn test_expression_identifier() {
-    let expr = Expression::Identifier(Intern::new("myvar".to_string()));
+    let expr = Expression::Identifier(Intern::new("myvar".parse().unwrap()));
     assert_eq!(format!("{}", expr), "myvar");
 }
 
@@ -264,7 +264,7 @@ fn test_generic_selection() {
     // _Generic(x, int: 1, float: 2, default: 0)
     let gen_sel = GenericSelection::builder()
         .expression(Intern::new(Expression::Identifier(Intern::new(
-            "x".to_string(),
+            "x".parse().unwrap(),
         ))))
         .associations(
             VectorSync::new_sync()
@@ -317,7 +317,7 @@ fn test_compound_literal() {
                 SpecifierList::builder()
                     .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Struct(
                         StructOrUnionSpecifier::builder()
-                            .name(Some(Intern::new("point".to_string())))
+                            .name(Some(Intern::new("point".parse().unwrap())))
                             .declarations(None)
                             .build(),
                     ))])
@@ -372,11 +372,11 @@ fn test_compound_literal() {
 #[test]
 fn test_complex_expression_tree() {
     // ((a + b) * c) > (d - e)
-    let a = Intern::new(Expression::Identifier(Intern::new("a".to_string())));
-    let b = Intern::new(Expression::Identifier(Intern::new("b".to_string())));
-    let c = Intern::new(Expression::Identifier(Intern::new("c".to_string())));
-    let d = Intern::new(Expression::Identifier(Intern::new("d".to_string())));
-    let e = Intern::new(Expression::Identifier(Intern::new("e".to_string())));
+    let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
+    let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
+    let c = Intern::new(Expression::Identifier(Intern::new("c".parse().unwrap())));
+    let d = Intern::new(Expression::Identifier(Intern::new("d".parse().unwrap())));
+    let e = Intern::new(Expression::Identifier(Intern::new("e".parse().unwrap())));
 
     let add = Expression::Binary {
         left: a,
@@ -412,7 +412,7 @@ fn test_expression_generic_display() {
     // Test Expression::Generic display
     let gen_sel = GenericSelection::builder()
         .expression(Intern::new(Expression::Identifier(Intern::new(
-            "x".to_string(),
+            "x".parse().unwrap(),
         ))))
         .associations(vector_sync![GenericAssociation::Default(Intern::new(
             Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),

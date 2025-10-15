@@ -1,16 +1,69 @@
-use core::fmt::{self, Display, Formatter, Write};
+use core::{
+    fmt::{self, Display, Formatter, Write},
+    str::FromStr,
+};
 
-use alloc::string::String;
-use derive_more::Display;
+use alloc::string::{String, ToString};
+use derive_more::{AsMut, AsRef, Deref, DerefMut, Display, Error, From};
 use internment::Intern;
 use itertools::Itertools;
 use rpds::VectorSync;
 use typed_builder::TypedBuilder;
+use unicode_id_start::{is_id_continue, is_id_start};
 
 use crate::{
     indent_printer::{IndentContext, IndentDisplay, IndentedFormatter},
     misc::BufferedLastChar,
 };
+
+#[derive(Error, Debug, Clone, PartialEq, Eq, Display, From)]
+pub enum IdentifierError {
+    #[display("invalid identifier")]
+    InvalidIdentifier,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Display, Deref, DerefMut, AsMut, AsRef)]
+#[repr(transparent)]
+pub struct Identifier(String);
+
+impl Identifier {
+    pub fn is_valid_identifier(s: &str) -> Result<(), IdentifierError> {
+        let mut chars = s.chars();
+        match chars.next() {
+            Some(first)
+                if (is_id_start(first) || first == '_' || first == '$')
+                    && chars.all(|c| is_id_continue(c) || c == '$') =>
+            {
+                Ok(())
+            }
+            _ => Err(IdentifierError::InvalidIdentifier),
+        }
+    }
+}
+
+impl TryFrom<String> for Identifier {
+    type Error = IdentifierError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Identifier::is_valid_identifier(&value).map(|_| Identifier(value))
+    }
+}
+
+impl TryFrom<&str> for Identifier {
+    type Error = IdentifierError;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Identifier::from_str(value)
+    }
+}
+
+impl FromStr for Identifier {
+    type Err = IdentifierError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Identifier::is_valid_identifier(s).map(|_| Identifier(s.to_string()))
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct TranslationUnit {
@@ -101,7 +154,7 @@ pub enum TypeSpecifier {
     Union(StructOrUnionSpecifier),
     #[display("enum {0}", _0)]
     Enum(EnumSpecifier),
-    TypedefName(Intern<String>),
+    TypedefName(Intern<Identifier>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
@@ -143,7 +196,7 @@ pub enum Specifier {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct StructOrUnionSpecifier {
-    pub name: Option<Intern<String>>,
+    pub name: Option<Intern<Identifier>>,
     pub declarations: Option<VectorSync<StructDeclaration>>,
 }
 
@@ -170,13 +223,13 @@ pub enum StructDeclarator {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct EnumSpecifier {
-    pub name: Option<Intern<String>>,
+    pub name: Option<Intern<Identifier>>,
     pub enumerators: Option<VectorSync<Enumerator>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct Enumerator {
-    pub name: Intern<String>,
+    pub name: Intern<Identifier>,
     pub value: Option<Intern<Expression>>,
 }
 
@@ -194,7 +247,8 @@ pub struct Pointer {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
 pub enum DirectDeclarator {
-    Identifier(Intern<String>),
+    #[display("{0}", if let Some(_0) = _0 { _0 } else { "" })]
+    Identifier(Option<Intern<Identifier>>),
     #[display("({0})", _0)]
     Declarator(Intern<Declarator>),
     #[display("{declarator}[{size}]")]
@@ -211,7 +265,7 @@ pub enum DirectDeclarator {
     #[display("{declarator}({})", identifiers.iter().format(", "))]
     OldStyleFunction {
         declarator: Intern<DirectDeclarator>,
-        identifiers: VectorSync<Intern<String>>,
+        identifiers: VectorSync<Intern<Identifier>>,
     },
 }
 
@@ -537,10 +591,10 @@ pub enum Statement {
     },
     Default(Intern<Statement>),
     Label {
-        label: Intern<String>,
+        label: Intern<Identifier>,
         stmt: Intern<Statement>,
     },
-    Goto(Intern<String>),
+    Goto(Intern<Identifier>),
     Break,
     Continue,
 }
@@ -633,7 +687,7 @@ impl Display for Statement {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Expression {
-    Identifier(Intern<String>),
+    Identifier(Intern<Identifier>),
     Constant(Constant),
     StringLiteral(StringLiteral),
     Generic(GenericSelection),

@@ -37,7 +37,7 @@ fn test_declaration_with_init_declarator() {
     let specs = SpecifierList::builder()
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
         .build();
-    let direct = DirectDeclarator::Identifier(Intern::new("x".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
     let init = Intern::new(Expression::Any(Intern::new("10".to_string())));
     let init_decl = InitDeclarator::builder()
@@ -62,7 +62,7 @@ fn test_function_definition_simple() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
         .build();
 
-    let direct = DirectDeclarator::Identifier(Intern::new("test".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("test".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
     let body = CompoundStatement::builder()
@@ -90,7 +90,7 @@ fn test_external_declaration_function() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
         .build();
 
-    let direct = DirectDeclarator::Identifier(Intern::new("main".to_string()));
+    let direct = DirectDeclarator::Identifier(Some(Intern::new("main".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
     let body = CompoundStatement::builder()
@@ -181,9 +181,9 @@ fn test_function_pointer_declaration() {
                                         .next(None)
                                         .build(),
                                 ))
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "data".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "data".parse().unwrap(),
+                                ))))
                                 .build(),
                         )))
                         .build(),
@@ -198,9 +198,9 @@ fn test_function_pointer_declaration() {
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new(
-                                    "code".to_string(),
-                                )))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "code".parse().unwrap(),
+                                ))))
                                 .build(),
                         )))
                         .build(),
@@ -215,9 +215,9 @@ fn test_function_pointer_declaration() {
             declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(
                 Declarator::builder()
                     .pointer(None)
-                    .direct(DirectDeclarator::Identifier(Intern::new(
-                        "callback".to_string(),
-                    )))
+                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                        "callback".parse().unwrap(),
+                    ))))
                     .build(),
             ))),
             params,
@@ -251,9 +251,9 @@ fn test_function_definition_with_old_style_declarations() {
     let declarator = Declarator::builder()
         .pointer(None)
         .direct(DirectDeclarator::Function {
-            declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                "oldstyle".to_string(),
-            ))),
+            declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
+                "oldstyle".parse().unwrap(),
+            )))),
             params: ParameterTypeList::builder()
                 .parameters(VectorSync::new_sync())
                 .variadic(false)
@@ -271,7 +271,9 @@ fn test_function_definition_with_old_style_declarations() {
                 .declarator(
                     Declarator::builder()
                         .pointer(None)
-                        .direct(DirectDeclarator::Identifier(Intern::new("x".to_string())))
+                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                            "x".parse().unwrap()
+                        ))))
                         .build()
                 )
                 .initializer(None)

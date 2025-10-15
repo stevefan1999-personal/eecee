@@ -23,7 +23,9 @@ fn test_stmt_display_compound_with_declare_no_init() {
                         .declarator(
                             Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new("a".to_string())))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "a".parse().unwrap()
+                                ))))
                                 .build()
                         )
                         .initializer(None)
@@ -50,7 +52,9 @@ fn test_stmt_display_compound_with_declare_with_init() {
                         .declarator(
                             Declarator::builder()
                                 .pointer(None)
-                                .direct(DirectDeclarator::Identifier(Intern::new("c".to_string())))
+                                .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                    "c".parse().unwrap()
+                                ))))
                                 .build()
                         )
                         .initializer(Some(Initializer::Expression(Intern::new(init))))
@@ -244,7 +248,7 @@ fn test_stmt_display_while_with_compound_body() {
 #[test]
 fn test_stmt_display_label() {
     let stmt = Statement::Label {
-        label: Intern::new("loop_start".to_string()),
+        label: Intern::new("loop_start".parse().unwrap()),
         stmt: Intern::new(Statement::Break),
     };
     let output = format!("{}", stmt);
@@ -253,7 +257,7 @@ fn test_stmt_display_label() {
 
 #[test]
 fn test_stmt_display_goto() {
-    let stmt = Statement::Goto(Intern::new("loop_start".to_string()));
+    let stmt = Statement::Goto(Intern::new("loop_start".parse().unwrap()));
     assert_eq!(format!("{}", stmt), "goto loop_start;\n");
 }
 
@@ -268,7 +272,9 @@ fn test_stmt_display_for() {
                 .declarator(
                     Declarator::builder()
                         .pointer(None)
-                        .direct(DirectDeclarator::Identifier(Intern::new("i".to_string())))
+                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                            "i".parse().unwrap()
+                        ))))
                         .build()
                 )
                 .initializer(Some(Initializer::Expression(Intern::new(Expression::Any(
@@ -467,7 +473,7 @@ fn test_pretty_print_if() {
 #[test]
 fn test_for_init_expression_display() {
     // Test ForInit::Expression display
-    let expr = Expression::Identifier(Intern::new("i".to_string()));
+    let expr = Expression::Identifier(Intern::new("i".parse().unwrap()));
     let for_init = ForInit::Expression(expr);
     assert_eq!(format!("{}", for_init), "i");
 }
@@ -484,7 +490,9 @@ fn test_for_init_declaration_no_initializer() {
                 .declarator(
                     Declarator::builder()
                         .pointer(None)
-                        .direct(DirectDeclarator::Identifier(Intern::new("j".to_string())))
+                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                            "j".parse().unwrap()
+                        ))))
                         .build()
                 )
                 .initializer(None)
