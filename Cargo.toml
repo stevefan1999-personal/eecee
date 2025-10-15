@@ -1,0 +1,13 @@
+[package]
+name = "eecee"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+derive_more = { version = "2.0.1", features = ["display"], default-features = false }
+itertools = { version = "0.14.0", features = ["use_alloc"], default-features = false }
+internment = "0.8.6"
+typed-builder = "0.22.0"
+
+[dev-dependencies]
+indoc = "2.0.6"
