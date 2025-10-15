@@ -1,5 +1,6 @@
 use eecee::ast::*;
 use internment::Intern;
+use rpds::{VectorSync, vector_sync};
 
 #[test]
 fn test_expr_display_any() {
@@ -9,25 +10,24 @@ fn test_expr_display_any() {
 
 #[test]
 fn test_expr_display_comma_single() {
-    let exprs = vec![Expression::Any(Intern::new("a".to_string()))];
+    let exprs = vector_sync![Expression::Any(Intern::new("a".to_string()))];
     let expr = Expression::Comma(exprs);
     assert_eq!(format!("{}", expr), "a");
 }
 
 #[test]
 fn test_expr_display_comma_multiple() {
-    let exprs = vec![
-        Expression::Any(Intern::new("a".to_string())),
-        Expression::Any(Intern::new("b".to_string())),
-        Expression::Any(Intern::new("c".to_string())),
-    ];
+    let exprs = VectorSync::new_sync()
+        .push_back(Expression::Any(Intern::new("a".to_string())))
+        .push_back(Expression::Any(Intern::new("b".to_string())))
+        .push_back(Expression::Any(Intern::new("c".to_string())));
     let expr = Expression::Comma(exprs);
     assert_eq!(format!("{}", expr), "a, b, c");
 }
 
 #[test]
 fn test_expr_display_comma_empty() {
-    let expr = Expression::Comma(vec![]);
+    let expr = Expression::Comma(VectorSync::new_sync());
     assert_eq!(format!("{}", expr), "");
 }
 
@@ -41,7 +41,7 @@ fn test_expr_display_factor() {
 #[test]
 fn test_expr_display_call_no_args() {
     let func = Intern::new(Expression::Any(Intern::new("func".to_string())));
-    let args = Intern::new(Expression::Comma(vec![]));
+    let args = Intern::new(Expression::Comma(VectorSync::new_sync()));
     let expr = Expression::Call { func, args };
     assert_eq!(format!("{}", expr), "func()");
 }
@@ -49,9 +49,9 @@ fn test_expr_display_call_no_args() {
 #[test]
 fn test_expr_display_call_with_args() {
     let func = Intern::new(Expression::Any(Intern::new("printf".to_string())));
-    let args = Intern::new(Expression::Comma(vec![Expression::Any(Intern::new(
-        "\"hello\"".to_string(),
-    ))]));
+    let args = Intern::new(Expression::Comma(vector_sync![Expression::Any(
+        Intern::new("\"hello\"".to_string(),)
+    )]));
     let expr = Expression::Call { func, args };
     assert_eq!(format!("{}", expr), "printf(\"hello\")");
 }
@@ -145,7 +145,9 @@ fn test_expr_display_complex_call() {
         op: BinaryOperator::Add,
         right: c,
     };
-    let args = Intern::new(Expression::Comma(vec![a, add]));
+    let args = Intern::new(Expression::Comma(
+        VectorSync::new_sync().push_back(a).push_back(add),
+    ));
     let expr = Expression::Call { func, args };
     assert_eq!(format!("{}", expr), "func(a, b + c)");
 }
@@ -172,13 +174,10 @@ fn test_expr_display_ptr_member() {
 
 #[test]
 fn test_expr_display_cast() {
-    let sql = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-    };
-    let type_name = Intern::new(TypeName {
-        specifiers: sql,
-        declarator: None,
-    });
+    let sql = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+        .build();
+    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
     let expr = Intern::new(Expression::Any(Intern::new("x".to_string())));
     let cast_expr = Expression::Cast { type_name, expr };
     assert_eq!(format!("{}", cast_expr), "(int)x");
@@ -221,26 +220,20 @@ fn test_expression_sizeof_expr() {
 
 #[test]
 fn test_expression_sizeof_type() {
-    let sql = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-    };
-    let type_name = Intern::new(TypeName {
-        specifiers: sql,
-        declarator: None,
-    });
+    let sql = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+        .build();
+    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
     let expr = Expression::SizeofType(type_name);
     assert_eq!(format!("{}", expr), "sizeof(int)");
 }
 
 #[test]
 fn test_expression_alignof_type() {
-    let sql = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Double)],
-    };
-    let type_name = Intern::new(TypeName {
-        specifiers: sql,
-        declarator: None,
-    });
+    let sql = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)])
+        .build();
+    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
     let expr = Expression::AlignofType(type_name);
     assert_eq!(format!("{}", expr), "_Alignof(double)");
 }
@@ -269,36 +262,47 @@ fn test_string_literal_display() {
 #[test]
 fn test_generic_selection() {
     // _Generic(x, int: 1, float: 2, default: 0)
-    let gen_sel = GenericSelection {
-        expression: Intern::new(Expression::Identifier(Intern::new("x".to_string()))),
-        associations: vec![
-            GenericAssociation::Type {
-                type_name: Intern::new(TypeName {
-                    specifiers: SpecifierList {
-                        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                    },
-                    declarator: None,
-                }),
-                expression: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
-                    "1".to_string(),
-                )))),
-            },
-            GenericAssociation::Type {
-                type_name: Intern::new(TypeName {
-                    specifiers: SpecifierList {
-                        specifiers: vec![Specifier::Type(TypeSpecifier::Float)],
-                    },
-                    declarator: None,
-                }),
-                expression: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
-                    "2".to_string(),
-                )))),
-            },
-            GenericAssociation::Default(Intern::new(Expression::Constant(Constant::Integer(
-                Intern::new("0".to_string()),
-            )))),
-        ],
-    };
+    let gen_sel = GenericSelection::builder()
+        .expression(Intern::new(Expression::Identifier(Intern::new(
+            "x".to_string(),
+        ))))
+        .associations(
+            VectorSync::new_sync()
+                .push_back(GenericAssociation::Type {
+                    type_name: Intern::new(
+                        TypeName::builder()
+                            .specifiers(
+                                SpecifierList::builder()
+                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                                    .build(),
+                            )
+                            .declarator(None)
+                            .build(),
+                    ),
+                    expression: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
+                        "1".to_string(),
+                    )))),
+                })
+                .push_back(GenericAssociation::Type {
+                    type_name: Intern::new(
+                        TypeName::builder()
+                            .specifiers(
+                                SpecifierList::builder()
+                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)])
+                                    .build(),
+                            )
+                            .declarator(None)
+                            .build(),
+                    ),
+                    expression: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
+                        "2".to_string(),
+                    )))),
+                })
+                .push_back(GenericAssociation::Default(Intern::new(
+                    Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
+                ))),
+        )
+        .build();
 
     let output = format!("{}", gen_sel);
     assert_eq!(output, "_Generic(x, int: 1, float: 2, default: 0)");
@@ -307,37 +311,52 @@ fn test_generic_selection() {
 #[test]
 fn test_compound_literal() {
     // (struct point){ .x = 1, .y = 2 }
-    let type_name = Intern::new(TypeName {
-        specifiers: SpecifierList {
-            specifiers: vec![Specifier::Type(TypeSpecifier::Struct(
-                StructOrUnionSpecifier {
-                    name: Some(Intern::new("point".to_string())),
-                    declarations: None,
-                },
-            ))],
-        },
-        declarator: None,
-    });
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(
+                SpecifierList::builder()
+                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Struct(
+                        StructOrUnionSpecifier::builder()
+                            .name(Some(Intern::new("point".to_string())))
+                            .declarations(None)
+                            .build(),
+                    ))])
+                    .build(),
+            )
+            .declarator(None)
+            .build(),
+    );
 
     let initializer = Intern::new(Initializer::List {
-        items: vec![
-            DesignatedInitializer {
-                designation: Some(Designation {
-                    designators: vec![Designator::Field(Intern::new("x".to_string()))],
-                }),
-                initializer: Intern::new(Initializer::Expression(Intern::new(
-                    Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
-                ))),
-            },
-            DesignatedInitializer {
-                designation: Some(Designation {
-                    designators: vec![Designator::Field(Intern::new("y".to_string()))],
-                }),
-                initializer: Intern::new(Initializer::Expression(Intern::new(
-                    Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
-                ))),
-            },
-        ],
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "x".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
+                    ))))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "y".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
+                    ))))
+                    .build(),
+            ),
         trailing_comma: false,
     });
 
@@ -391,12 +410,14 @@ fn test_complex_expression_tree() {
 #[test]
 fn test_expression_generic_display() {
     // Test Expression::Generic display
-    let gen_sel = GenericSelection {
-        expression: Intern::new(Expression::Identifier(Intern::new("x".to_string()))),
-        associations: vec![GenericAssociation::Default(Intern::new(
+    let gen_sel = GenericSelection::builder()
+        .expression(Intern::new(Expression::Identifier(Intern::new(
+            "x".to_string(),
+        ))))
+        .associations(vector_sync![GenericAssociation::Default(Intern::new(
             Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
-        ))],
-    };
+        ))])
+        .build();
     let gen_expr = Expression::Generic(gen_sel);
     let output = format!("{}", gen_expr);
     assert_eq!(output, "_Generic(x, default: 0)");

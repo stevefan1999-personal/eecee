@@ -2,33 +2,31 @@ use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use indoc::indoc;
 use internment::Intern;
+use rpds::{VectorSync, vector_sync};
 
 #[test]
 fn test_translation_unit() {
-    let specs = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-    };
+    let specs = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+        .build();
 
     let direct = DirectDeclarator::Identifier(Intern::new("x".to_string()));
-    let declarator = Declarator {
-        pointer: None,
-        direct,
-    };
+    let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
-    let init_decl = InitDeclarator {
-        declarator,
-        initializer: None,
-    };
+    let init_decl = InitDeclarator::builder()
+        .declarator(declarator)
+        .initializer(None)
+        .build();
 
     let decl = Declaration::Declaration {
         specifiers: specs,
-        declarators: vec![init_decl],
+        declarators: vector_sync![init_decl],
     };
 
     let ext_decl = ExternalDeclaration::Declaration(decl);
-    let tu = TranslationUnit {
-        declarations: vec![ext_decl],
-    };
+    let tu = TranslationUnit::builder()
+        .declarations(vector_sync![ext_decl])
+        .build();
 
     let printer = IndentContext::new("    ");
     let mut buffer = String::new();
@@ -44,122 +42,163 @@ fn test_complete_translation_unit() {
     // int add(int a, int b) { return a + b; }
 
     let typedef_decl = Declaration::Declaration {
-        specifiers: SpecifierList {
-            specifiers: vec![
-                Specifier::StorageClass(StorageClassSpecifier::Typedef),
-                Specifier::Type(TypeSpecifier::Struct(StructOrUnionSpecifier {
-                    name: None,
-                    declarations: Some(vec![StructDeclaration::Declaration {
-                        specifiers: SpecifierList {
-                            specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                        },
-                        declarators: vec![
-                            StructDeclarator::Declarator {
-                                declarator: Declarator {
-                                    pointer: None,
-                                    direct: DirectDeclarator::Identifier(Intern::new(
-                                        "x".to_string(),
-                                    )),
-                                },
-                                bitfield_width: None,
-                            },
-                            StructDeclarator::Declarator {
-                                declarator: Declarator {
-                                    pointer: None,
-                                    direct: DirectDeclarator::Identifier(Intern::new(
-                                        "y".to_string(),
-                                    )),
-                                },
-                                bitfield_width: None,
-                            },
-                        ],
-                    }]),
-                })),
-            ],
-        },
-        declarators: vec![InitDeclarator {
-            declarator: Declarator {
-                pointer: None,
-                direct: DirectDeclarator::Identifier(Intern::new("Point".to_string())),
-            },
-            initializer: None,
-        }],
+        specifiers: SpecifierList::builder()
+            .specifiers(
+                VectorSync::new_sync()
+                    .push_back(Specifier::StorageClass(StorageClassSpecifier::Typedef))
+                    .push_back(Specifier::Type(TypeSpecifier::Struct(
+                        StructOrUnionSpecifier::builder()
+                            .name(None)
+                            .declarations(Some(vector_sync![StructDeclaration::Declaration {
+                                specifiers: SpecifierList::builder()
+                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                                    .build(),
+                                declarators: VectorSync::new_sync()
+                                    .push_back(StructDeclarator::Declarator {
+                                        declarator: Declarator::builder()
+                                            .pointer(None)
+                                            .direct(DirectDeclarator::Identifier(Intern::new(
+                                                "x".to_string(),
+                                            )))
+                                            .build(),
+                                        bitfield_width: None,
+                                    })
+                                    .push_back(StructDeclarator::Declarator {
+                                        declarator: Declarator::builder()
+                                            .pointer(None)
+                                            .direct(DirectDeclarator::Identifier(Intern::new(
+                                                "y".to_string(),
+                                            )))
+                                            .build(),
+                                        bitfield_width: None,
+                                    }),
+                            }]))
+                            .build(),
+                    ))),
+            )
+            .build(),
+        declarators: vector_sync![
+            InitDeclarator::builder()
+                .declarator(
+                    Declarator::builder()
+                        .pointer(None)
+                        .direct(DirectDeclarator::Identifier(Intern::new(
+                            "Point".to_string()
+                        )))
+                        .build()
+                )
+                .initializer(None)
+                .build()
+        ],
     };
 
     let const_decl = Declaration::Declaration {
-        specifiers: SpecifierList {
-            specifiers: vec![
-                Specifier::StorageClass(StorageClassSpecifier::Static),
-                Specifier::TypeQualifier(TypeQualifier::Const),
-                Specifier::Type(TypeSpecifier::Int),
-            ],
-        },
-        declarators: vec![InitDeclarator {
-            declarator: Declarator {
-                pointer: None,
-                direct: DirectDeclarator::Identifier(Intern::new("MAX".to_string())),
-            },
-            initializer: Some(Initializer::Expression(Intern::new(Expression::Constant(
-                Constant::Integer(Intern::new("100".to_string())),
-            )))),
-        }],
-    };
-
-    let func_def = FunctionDefinition {
-        specifiers: SpecifierList {
-            specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-        },
-        declarator: Declarator {
-            pointer: None,
-            direct: DirectDeclarator::Function {
-                declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                    "add".to_string(),
-                ))),
-                params: ParameterTypeList {
-                    parameters: vec![
-                        ParameterDeclaration {
-                            specifiers: SpecifierList {
-                                specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                            },
-                            declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                                pointer: None,
-                                direct: DirectDeclarator::Identifier(Intern::new("a".to_string())),
-                            })),
-                        },
-                        ParameterDeclaration {
-                            specifiers: SpecifierList {
-                                specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                            },
-                            declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                                pointer: None,
-                                direct: DirectDeclarator::Identifier(Intern::new("b".to_string())),
-                            })),
-                        },
-                    ],
-                    variadic: false,
-                },
-            },
-        },
-        declarations: vec![],
-        body: CompoundStatement {
-            declarations: vec![],
-            statements: vec![Statement::Return {
-                value: Some(Expression::Binary {
-                    left: Intern::new(Expression::Identifier(Intern::new("a".to_string()))),
-                    op: BinaryOperator::Add,
-                    right: Intern::new(Expression::Identifier(Intern::new("b".to_string()))),
-                }),
-            }],
-        },
-    };
-
-    let tu = TranslationUnit {
-        declarations: vec![
-            ExternalDeclaration::Declaration(typedef_decl),
-            ExternalDeclaration::Declaration(const_decl),
-            ExternalDeclaration::Function(func_def),
+        specifiers: SpecifierList::builder()
+            .specifiers(
+                VectorSync::new_sync()
+                    .push_back(Specifier::StorageClass(StorageClassSpecifier::Static))
+                    .push_back(Specifier::TypeQualifier(TypeQualifier::Const))
+                    .push_back(Specifier::Type(TypeSpecifier::Int)),
+            )
+            .build(),
+        declarators: vector_sync![
+            InitDeclarator::builder()
+                .declarator(
+                    Declarator::builder()
+                        .pointer(None)
+                        .direct(DirectDeclarator::Identifier(Intern::new("MAX".to_string())))
+                        .build()
+                )
+                .initializer(Some(Initializer::Expression(Intern::new(
+                    Expression::Constant(Constant::Integer(Intern::new("100".to_string())),)
+                ))))
+                .build()
         ],
     };
+
+    let func_def = FunctionDefinition::builder()
+        .specifiers(
+            SpecifierList::builder()
+                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                .build(),
+        )
+        .declarator(
+            Declarator::builder()
+                .pointer(None)
+                .direct(DirectDeclarator::Function {
+                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
+                        "add".to_string(),
+                    ))),
+                    params: ParameterTypeList::builder()
+                        .parameters(
+                            VectorSync::new_sync()
+                                .push_back(
+                                    ParameterDeclaration::builder()
+                                        .specifiers(
+                                            SpecifierList::builder()
+                                                .specifiers(vector_sync![Specifier::Type(
+                                                    TypeSpecifier::Int
+                                                )])
+                                                .build(),
+                                        )
+                                        .declarator(Some(ParameterDeclarator::Declarator(
+                                            Declarator::builder()
+                                                .pointer(None)
+                                                .direct(DirectDeclarator::Identifier(Intern::new(
+                                                    "a".to_string(),
+                                                )))
+                                                .build(),
+                                        )))
+                                        .build(),
+                                )
+                                .push_back(
+                                    ParameterDeclaration::builder()
+                                        .specifiers(
+                                            SpecifierList::builder()
+                                                .specifiers(vector_sync![Specifier::Type(
+                                                    TypeSpecifier::Int
+                                                )])
+                                                .build(),
+                                        )
+                                        .declarator(Some(ParameterDeclarator::Declarator(
+                                            Declarator::builder()
+                                                .pointer(None)
+                                                .direct(DirectDeclarator::Identifier(Intern::new(
+                                                    "b".to_string(),
+                                                )))
+                                                .build(),
+                                        )))
+                                        .build(),
+                                ),
+                        )
+                        .variadic(false)
+                        .build(),
+                })
+                .build(),
+        )
+        .declarations(VectorSync::new_sync())
+        .body(
+            CompoundStatement::builder()
+                .declarations(VectorSync::new_sync())
+                .statements(vector_sync![Statement::Return {
+                    value: Some(Expression::Binary {
+                        left: Intern::new(Expression::Identifier(Intern::new("a".to_string()))),
+                        op: BinaryOperator::Add,
+                        right: Intern::new(Expression::Identifier(Intern::new("b".to_string()))),
+                    }),
+                }])
+                .build(),
+        )
+        .build();
+
+    let tu = TranslationUnit::builder()
+        .declarations(
+            VectorSync::new_sync()
+                .push_back(ExternalDeclaration::Declaration(typedef_decl))
+                .push_back(ExternalDeclaration::Declaration(const_decl))
+                .push_back(ExternalDeclaration::Function(func_def)),
+        )
+        .build();
 
     let printer = IndentContext::new("    ");
     let mut buffer = String::new();

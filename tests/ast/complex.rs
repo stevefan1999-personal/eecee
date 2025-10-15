@@ -4,6 +4,7 @@
 use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use internment::Intern;
+use rpds::{VectorSync, vector_sync};
 
 #[test]
 fn test_function_pointer_returning_function_pointer() {
@@ -11,62 +12,90 @@ fn test_function_pointer_returning_function_pointer() {
     // This declares: complex is a pointer to a function that takes (int, char*)
     // and returns a pointer to a function that takes (float, double) and returns int
 
-    let specs = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-    };
+    let specs = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+        .build();
 
     // Inner function type: (float, double) -> int
-    let inner_params = ParameterTypeList {
-        parameters: vec![
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Float)],
-                },
-                declarator: None,
-            },
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Double)],
-                },
-                declarator: None,
-            },
-        ],
-        variadic: false,
-    };
+    let inner_params = ParameterTypeList::builder()
+        .parameters(
+            VectorSync::new_sync()
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)])
+                                .build(),
+                        )
+                        .declarator(None)
+                        .build(),
+                )
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)])
+                                .build(),
+                        )
+                        .declarator(None)
+                        .build(),
+                ),
+        )
+        .variadic(false)
+        .build();
 
     // Outer function type: (int, char*) -> (inner function pointer)
-    let outer_params = ParameterTypeList {
-        parameters: vec![
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                },
-                declarator: None,
-            },
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Char)],
-                },
-                declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                    pointer: Some(Pointer {
-                        qualifiers: vec![],
-                        next: None,
-                    }),
-                    direct: DirectDeclarator::Identifier(Intern::new("".to_string())),
-                })),
-            },
-        ],
-        variadic: false,
-    };
+    let outer_params = ParameterTypeList::builder()
+        .parameters(
+            VectorSync::new_sync()
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                                .build(),
+                        )
+                        .declarator(None)
+                        .build(),
+                )
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
+                                .build(),
+                        )
+                        .declarator(Some(ParameterDeclarator::Declarator(
+                            Declarator::builder()
+                                .pointer(Some(
+                                    Pointer::builder()
+                                        .qualifiers(VectorSync::new_sync())
+                                        .next(None)
+                                        .build(),
+                                ))
+                                .direct(DirectDeclarator::Identifier(Intern::new("".to_string())))
+                                .build(),
+                        )))
+                        .build(),
+                ),
+        )
+        .variadic(false)
+        .build();
 
     // (*complex) - pointer to function
-    let inner_ptr_decl = DirectDeclarator::Declarator(Intern::new(Declarator {
-        pointer: Some(Pointer {
-            qualifiers: vec![],
-            next: None,
-        }),
-        direct: DirectDeclarator::Identifier(Intern::new("complex".to_string())),
-    }));
+    let inner_ptr_decl = DirectDeclarator::Declarator(Intern::new(
+        Declarator::builder()
+            .pointer(Some(
+                Pointer::builder()
+                    .qualifiers(VectorSync::new_sync())
+                    .next(None)
+                    .build(),
+            ))
+            .direct(DirectDeclarator::Identifier(Intern::new(
+                "complex".to_string(),
+            )))
+            .build(),
+    ));
 
     // (*complex)(int, char*) - the outer function
     let outer_func = DirectDeclarator::Function {
@@ -75,26 +104,32 @@ fn test_function_pointer_returning_function_pointer() {
     };
 
     // The whole thing wrapped in another pointer and function
-    let declarator = Declarator {
-        pointer: Some(Pointer {
-            qualifiers: vec![],
-            next: None,
-        }),
-        direct: DirectDeclarator::Function {
-            declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(Declarator {
-                pointer: None,
-                direct: outer_func,
-            }))),
+    let declarator = Declarator::builder()
+        .pointer(Some(
+            Pointer::builder()
+                .qualifiers(VectorSync::new_sync())
+                .next(None)
+                .build(),
+        ))
+        .direct(DirectDeclarator::Function {
+            declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(
+                Declarator::builder()
+                    .pointer(None)
+                    .direct(outer_func)
+                    .build(),
+            ))),
             params: inner_params,
-        },
-    };
+        })
+        .build();
 
     let decl = Declaration::Declaration {
         specifiers: specs,
-        declarators: vec![InitDeclarator {
-            declarator,
-            initializer: None,
-        }],
+        declarators: VectorSync::new_sync().push_back(
+            InitDeclarator::builder()
+                .declarator(declarator)
+                .initializer(None)
+                .build(),
+        ),
     };
 
     let printer = IndentContext::new("    ");
@@ -117,157 +152,204 @@ fn test_deeply_nested_designated_initializers() {
     //     .flags = { [0] = 1, [2] = 1, [7] = 1 }
     // };
 
+    // Build innermost server struct initializers first
+    let server0_init = Initializer::List {
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "host".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::StringLiteral(StringLiteral::String(Intern::new(
+                            "localhost".to_string(),
+                        ))),
+                    ))))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "port".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("8080".to_string()))),
+                    ))))
+                    .build(),
+            ),
+        trailing_comma: false,
+    };
+
+    let server1_init = Initializer::List {
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "host".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::StringLiteral(StringLiteral::String(Intern::new(
+                            "backup".to_string(),
+                        ))),
+                    ))))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "port".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("8081".to_string()))),
+                    ))))
+                    .build(),
+            ),
+        trailing_comma: false,
+    };
+
+    // Build network.servers array initializer
+    let network_init = Initializer::List {
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(
+                                VectorSync::new_sync()
+                                    .push_back(Designator::Field(Intern::new(
+                                        "servers".to_string(),
+                                    )))
+                                    .push_back(Designator::Index(Intern::new(
+                                        Expression::Constant(Constant::Integer(Intern::new(
+                                            "0".to_string(),
+                                        ))),
+                                    ))),
+                            )
+                            .build(),
+                    ))
+                    .initializer(Intern::new(server0_init))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(
+                                VectorSync::new_sync()
+                                    .push_back(Designator::Field(Intern::new(
+                                        "servers".to_string(),
+                                    )))
+                                    .push_back(Designator::Index(Intern::new(
+                                        Expression::Constant(Constant::Integer(Intern::new(
+                                            "1".to_string(),
+                                        ))),
+                                    ))),
+                            )
+                            .build(),
+                    ))
+                    .initializer(Intern::new(server1_init))
+                    .build(),
+            ),
+        trailing_comma: false,
+    };
+
+    // Build flags array initializer
+    let flags_init = Initializer::List {
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Index(Intern::new(
+                                Expression::Constant(Constant::Integer(Intern::new(
+                                    "0".to_string()
+                                ))),
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
+                    ))))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Index(Intern::new(
+                                Expression::Constant(Constant::Integer(Intern::new(
+                                    "2".to_string()
+                                ))),
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
+                    ))))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Index(Intern::new(
+                                Expression::Constant(Constant::Integer(Intern::new(
+                                    "7".to_string()
+                                ))),
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(Initializer::Expression(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
+                    ))))
+                    .build(),
+            ),
+        trailing_comma: false,
+    };
+
+    // Build the final top-level initializer
     let init = Initializer::List {
-        items: vec![
-            // .network = { ... }
-            DesignatedInitializer {
-                designation: Some(Designation {
-                    designators: vec![Designator::Field(Intern::new("network".to_string()))],
-                }),
-                initializer: Intern::new(Initializer::List {
-                    items: vec![
-                        // .servers[0] = { .host = "localhost", .port = 8080 }
-                        DesignatedInitializer {
-                            designation: Some(Designation {
-                                designators: vec![
-                                    Designator::Field(Intern::new("servers".to_string())),
-                                    Designator::Index(Intern::new(Expression::Constant(
-                                        Constant::Integer(Intern::new("0".to_string())),
-                                    ))),
-                                ],
-                            }),
-                            initializer: Intern::new(Initializer::List {
-                                items: vec![
-                                    DesignatedInitializer {
-                                        designation: Some(Designation {
-                                            designators: vec![Designator::Field(Intern::new(
-                                                "host".to_string(),
-                                            ))],
-                                        }),
-                                        initializer: Intern::new(Initializer::Expression(
-                                            Intern::new(Expression::StringLiteral(
-                                                StringLiteral::String(Intern::new(
-                                                    "localhost".to_string(),
-                                                )),
-                                            )),
-                                        )),
-                                    },
-                                    DesignatedInitializer {
-                                        designation: Some(Designation {
-                                            designators: vec![Designator::Field(Intern::new(
-                                                "port".to_string(),
-                                            ))],
-                                        }),
-                                        initializer: Intern::new(Initializer::Expression(
-                                            Intern::new(Expression::Constant(Constant::Integer(
-                                                Intern::new("8080".to_string()),
-                                            ))),
-                                        )),
-                                    },
-                                ],
-                                trailing_comma: false,
-                            }),
-                        },
-                        // .servers[1] = { .host = "backup", .port = 8081 }
-                        DesignatedInitializer {
-                            designation: Some(Designation {
-                                designators: vec![
-                                    Designator::Field(Intern::new("servers".to_string())),
-                                    Designator::Index(Intern::new(Expression::Constant(
-                                        Constant::Integer(Intern::new("1".to_string())),
-                                    ))),
-                                ],
-                            }),
-                            initializer: Intern::new(Initializer::List {
-                                items: vec![
-                                    DesignatedInitializer {
-                                        designation: Some(Designation {
-                                            designators: vec![Designator::Field(Intern::new(
-                                                "host".to_string(),
-                                            ))],
-                                        }),
-                                        initializer: Intern::new(Initializer::Expression(
-                                            Intern::new(Expression::StringLiteral(
-                                                StringLiteral::String(Intern::new(
-                                                    "backup".to_string(),
-                                                )),
-                                            )),
-                                        )),
-                                    },
-                                    DesignatedInitializer {
-                                        designation: Some(Designation {
-                                            designators: vec![Designator::Field(Intern::new(
-                                                "port".to_string(),
-                                            ))],
-                                        }),
-                                        initializer: Intern::new(Initializer::Expression(
-                                            Intern::new(Expression::Constant(Constant::Integer(
-                                                Intern::new("8081".to_string()),
-                                            ))),
-                                        )),
-                                    },
-                                ],
-                                trailing_comma: false,
-                            }),
-                        },
-                    ],
-                    trailing_comma: false,
-                }),
-            },
-            // .flags = { [0] = 1, [2] = 1, [7] = 1 }
-            DesignatedInitializer {
-                designation: Some(Designation {
-                    designators: vec![Designator::Field(Intern::new("flags".to_string()))],
-                }),
-                initializer: Intern::new(Initializer::List {
-                    items: vec![
-                        DesignatedInitializer {
-                            designation: Some(Designation {
-                                designators: vec![Designator::Index(Intern::new(
-                                    Expression::Constant(Constant::Integer(Intern::new(
-                                        "0".to_string(),
-                                    ))),
-                                ))],
-                            }),
-                            initializer: Intern::new(Initializer::Expression(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "1".to_string(),
-                                ))),
-                            ))),
-                        },
-                        DesignatedInitializer {
-                            designation: Some(Designation {
-                                designators: vec![Designator::Index(Intern::new(
-                                    Expression::Constant(Constant::Integer(Intern::new(
-                                        "2".to_string(),
-                                    ))),
-                                ))],
-                            }),
-                            initializer: Intern::new(Initializer::Expression(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "1".to_string(),
-                                ))),
-                            ))),
-                        },
-                        DesignatedInitializer {
-                            designation: Some(Designation {
-                                designators: vec![Designator::Index(Intern::new(
-                                    Expression::Constant(Constant::Integer(Intern::new(
-                                        "7".to_string(),
-                                    ))),
-                                ))],
-                            }),
-                            initializer: Intern::new(Initializer::Expression(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "1".to_string(),
-                                ))),
-                            ))),
-                        },
-                    ],
-                    trailing_comma: false,
-                }),
-            },
-        ],
+        items: VectorSync::new_sync()
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "network".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(network_init))
+                    .build(),
+            )
+            .push_back(
+                DesignatedInitializer::builder()
+                    .designation(Some(
+                        Designation::builder()
+                            .designators(vector_sync![Designator::Field(Intern::new(
+                                "flags".to_string()
+                            ))])
+                            .build(),
+                    ))
+                    .initializer(Intern::new(flags_init))
+                    .build(),
+            ),
         trailing_comma: false,
     };
 
@@ -298,48 +380,75 @@ fn test_duffs_device() {
     //     }
     // }
 
-    let specs = SpecifierList {
-        specifiers: vec![Specifier::Type(TypeSpecifier::Void)],
-    };
+    let specs = SpecifierList::builder()
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
+        .build();
 
-    let params = ParameterTypeList {
-        parameters: vec![
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Short)],
-                },
-                declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                    pointer: Some(Pointer {
-                        qualifiers: vec![],
-                        next: None,
-                    }),
-                    direct: DirectDeclarator::Identifier(Intern::new("to".to_string())),
-                })),
-            },
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Short)],
-                },
-                declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                    pointer: Some(Pointer {
-                        qualifiers: vec![],
-                        next: None,
-                    }),
-                    direct: DirectDeclarator::Identifier(Intern::new("from".to_string())),
-                })),
-            },
-            ParameterDeclaration {
-                specifiers: SpecifierList {
-                    specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                },
-                declarator: Some(ParameterDeclarator::Declarator(Declarator {
-                    pointer: None,
-                    direct: DirectDeclarator::Identifier(Intern::new("count".to_string())),
-                })),
-            },
-        ],
-        variadic: false,
-    };
+    let params = ParameterTypeList::builder()
+        .parameters(
+            VectorSync::new_sync()
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)])
+                                .build(),
+                        )
+                        .declarator(Some(ParameterDeclarator::Declarator(
+                            Declarator::builder()
+                                .pointer(Some(
+                                    Pointer::builder()
+                                        .qualifiers(VectorSync::new_sync())
+                                        .next(None)
+                                        .build(),
+                                ))
+                                .direct(DirectDeclarator::Identifier(Intern::new("to".to_string())))
+                                .build(),
+                        )))
+                        .build(),
+                )
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)])
+                                .build(),
+                        )
+                        .declarator(Some(ParameterDeclarator::Declarator(
+                            Declarator::builder()
+                                .pointer(Some(
+                                    Pointer::builder()
+                                        .qualifiers(VectorSync::new_sync())
+                                        .next(None)
+                                        .build(),
+                                ))
+                                .direct(DirectDeclarator::Identifier(Intern::new(
+                                    "from".to_string(),
+                                )))
+                                .build(),
+                        )))
+                        .build(),
+                )
+                .push_back(
+                    ParameterDeclaration::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                                .build(),
+                        )
+                        .declarator(Some(ParameterDeclarator::Declarator(
+                            Declarator::builder()
+                                .pointer(None)
+                                .direct(DirectDeclarator::Identifier(Intern::new(
+                                    "count".to_string(),
+                                )))
+                                .build(),
+                        )))
+                        .build(),
+                ),
+        )
+        .variadic(false)
+        .build();
 
     // Create the assignment statement: *to++ = *from++;
     let create_assignment = || {
@@ -364,40 +473,57 @@ fn test_duffs_device() {
 
     // Build the do-while with all case statements
     let do_while_body = Statement::DoWhile {
-        body: Intern::new(Statement::Compound(CompoundStatement {
-            declarations: vec![],
-            statements: vec![
-                create_assignment(),
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("7".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("6".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("5".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("4".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("3".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-                Statement::Case {
-                    expr: Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
-                    stmt: Intern::new(create_assignment()),
-                },
-            ],
-        })),
+        body: Intern::new(Statement::Compound(
+            CompoundStatement::builder()
+                .declarations(VectorSync::new_sync())
+                .statements(
+                    VectorSync::new_sync()
+                        .push_back(create_assignment())
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "7".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "6".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "5".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "4".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "3".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "2".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        })
+                        .push_back(Statement::Case {
+                            expr: Expression::Constant(Constant::Integer(Intern::new(
+                                "1".to_string(),
+                            ))),
+                            stmt: Intern::new(create_assignment()),
+                        }),
+                )
+                .build(),
+        )),
         cond: Expression::Binary {
             left: Intern::new(Expression::Unary {
                 op: UnaryOperator::Dec { post: false },
@@ -410,72 +536,81 @@ fn test_duffs_device() {
         },
     };
 
-    let switch_body = Statement::Compound(CompoundStatement {
-        declarations: vec![],
-        statements: vec![Statement::Case {
-            expr: Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
-            stmt: Intern::new(do_while_body),
-        }],
-    });
+    let switch_body = Statement::Compound(
+        CompoundStatement::builder()
+            .declarations(VectorSync::new_sync())
+            .statements(VectorSync::new_sync().push_back(Statement::Case {
+                expr: Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
+                stmt: Intern::new(do_while_body),
+            }))
+            .build(),
+    );
 
-    let func_def = FunctionDefinition {
-        specifiers: specs,
-        declarator: Declarator {
-            pointer: None,
-            direct: DirectDeclarator::Function {
-                declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
-                    "send".to_string(),
-                ))),
-                params,
-            },
-        },
-        declarations: vec![],
-        body: CompoundStatement {
-            declarations: vec![
-                // int n = (count + 7) / 8;
-                Declaration::Declaration {
-                    specifiers: SpecifierList {
-                        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
+    let func_def = FunctionDefinition::builder()
+        .specifiers(specs)
+        .declarator(
+            Declarator::builder()
+                .pointer(None)
+                .direct(DirectDeclarator::Function {
+                    declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
+                        "send".to_string(),
+                    ))),
+                    params,
+                })
+                .build(),
+        )
+        .declarations(VectorSync::new_sync())
+        .body(
+            CompoundStatement::builder()
+                .declarations(vector_sync![Declaration::Declaration {
+                    specifiers: SpecifierList::builder()
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                        .build(),
+                    declarators: VectorSync::new_sync().push_back(
+                        InitDeclarator::builder()
+                            .declarator(
+                                Declarator::builder()
+                                    .pointer(None)
+                                    .direct(DirectDeclarator::Identifier(Intern::new(
+                                        "n".to_string()
+                                    )))
+                                    .build()
+                            )
+                            .initializer(Some(Initializer::Expression(Intern::new(
+                                Expression::Binary {
+                                    left: Intern::new(Expression::Factor(Intern::new(
+                                        Expression::Binary {
+                                            left: Intern::new(Expression::Identifier(Intern::new(
+                                                "count".to_string(),
+                                            ))),
+                                            op: BinaryOperator::Add,
+                                            right: Intern::new(Expression::Constant(
+                                                Constant::Integer(Intern::new("7".to_string())),
+                                            )),
+                                        },
+                                    ))),
+                                    op: BinaryOperator::Div,
+                                    right: Intern::new(Expression::Constant(Constant::Integer(
+                                        Intern::new("8".to_string()),
+                                    ))),
+                                },
+                            ))))
+                            .build()
+                    ),
+                }])
+                .statements(VectorSync::new_sync().push_back(Statement::Switch {
+                    cond: Expression::Binary {
+                        left: Intern::new(Expression::Identifier(Intern::new("count".to_string()))),
+                        op: BinaryOperator::Mod,
+                        right: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
+                            "8".to_string(),
+                        )))),
                     },
-                    declarators: vec![InitDeclarator {
-                        declarator: Declarator {
-                            pointer: None,
-                            direct: DirectDeclarator::Identifier(Intern::new("n".to_string())),
-                        },
-                        initializer: Some(Initializer::Expression(Intern::new(
-                            Expression::Binary {
-                                left: Intern::new(Expression::Factor(Intern::new(
-                                    Expression::Binary {
-                                        left: Intern::new(Expression::Identifier(Intern::new(
-                                            "count".to_string(),
-                                        ))),
-                                        op: BinaryOperator::Add,
-                                        right: Intern::new(Expression::Constant(
-                                            Constant::Integer(Intern::new("7".to_string())),
-                                        )),
-                                    },
-                                ))),
-                                op: BinaryOperator::Div,
-                                right: Intern::new(Expression::Constant(Constant::Integer(
-                                    Intern::new("8".to_string()),
-                                ))),
-                            },
-                        ))),
-                    }],
-                },
-            ],
-            statements: vec![Statement::Switch {
-                cond: Expression::Binary {
-                    left: Intern::new(Expression::Identifier(Intern::new("count".to_string()))),
-                    op: BinaryOperator::Mod,
-                    right: Intern::new(Expression::Constant(Constant::Integer(Intern::new(
-                        "8".to_string(),
-                    )))),
-                },
-                body: Intern::new(switch_body),
-            }],
-        },
-    };
+                    body: Intern::new(switch_body),
+                }))
+                .build(),
+        )
+        .build();
 
     let printer = IndentContext::new("    ");
     let mut buffer = String::new();
@@ -602,32 +737,50 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
         left: Intern::new(Expression::Unary {
             op: UnaryOperator::Dereference,
             arg: Intern::new(Expression::Cast {
-                type_name: Intern::new(TypeName {
-                    specifiers: SpecifierList {
-                        specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
-                    },
-                    declarator: Some(AbstractDeclarator {
-                        pointer: Some(Pointer {
-                            qualifiers: vec![],
-                            next: None,
-                        }),
-                        direct: None,
-                    }),
-                }),
+                type_name: Intern::new(
+                    TypeName::builder()
+                        .specifiers(
+                            SpecifierList::builder()
+                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+                                .build(),
+                        )
+                        .declarator(Some(
+                            AbstractDeclarator::builder()
+                                .pointer(Some(
+                                    Pointer::builder()
+                                        .qualifiers(VectorSync::new_sync())
+                                        .next(None)
+                                        .build(),
+                                ))
+                                .direct(None)
+                                .build(),
+                        ))
+                        .build(),
+                ),
                 expr: Intern::new(Expression::Factor(Intern::new(Expression::Binary {
                     left: Intern::new(Expression::Cast {
-                        type_name: Intern::new(TypeName {
-                            specifiers: SpecifierList {
-                                specifiers: vec![Specifier::Type(TypeSpecifier::Char)],
-                            },
-                            declarator: Some(AbstractDeclarator {
-                                pointer: Some(Pointer {
-                                    qualifiers: vec![],
-                                    next: None,
-                                }),
-                                direct: None,
-                            }),
-                        }),
+                        type_name: Intern::new(
+                            TypeName::builder()
+                                .specifiers(
+                                    SpecifierList::builder()
+                                        .specifiers(vector_sync![Specifier::Type(
+                                            TypeSpecifier::Char
+                                        )])
+                                        .build(),
+                                )
+                                .declarator(Some(
+                                    AbstractDeclarator::builder()
+                                        .pointer(Some(
+                                            Pointer::builder()
+                                                .qualifiers(VectorSync::new_sync())
+                                                .next(None)
+                                                .build(),
+                                        ))
+                                        .direct(None)
+                                        .build(),
+                                ))
+                                .build(),
+                        ),
                         expr: Intern::new(Expression::Identifier(Intern::new("ptr".to_string()))),
                     }),
                     op: BinaryOperator::Add,
@@ -636,17 +789,23 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                             "offset".to_string(),
                         ))),
                         op: BinaryOperator::Mul,
-                        right: Intern::new(Expression::SizeofType(Intern::new(TypeName {
-                            specifiers: SpecifierList {
-                                specifiers: vec![Specifier::Type(TypeSpecifier::Struct(
-                                    StructOrUnionSpecifier {
-                                        name: Some(Intern::new("data".to_string())),
-                                        declarations: None,
-                                    },
-                                ))],
-                            },
-                            declarator: None,
-                        }))),
+                        right: Intern::new(Expression::SizeofType(Intern::new(
+                            TypeName::builder()
+                                .specifiers(
+                                    SpecifierList::builder()
+                                        .specifiers(vector_sync![Specifier::Type(
+                                            TypeSpecifier::Struct(
+                                                StructOrUnionSpecifier::builder()
+                                                    .name(Some(Intern::new("data".to_string())))
+                                                    .declarations(None)
+                                                    .build(),
+                                            )
+                                        )])
+                                        .build(),
+                                )
+                                .declarator(None)
+                                .build(),
+                        ))),
                     }),
                 }))),
             }),

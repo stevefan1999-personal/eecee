@@ -1,9 +1,10 @@
 use core::fmt::{self, Display, Formatter, Write};
 
-use alloc::{string::String, vec::Vec};
+use alloc::string::String;
 use derive_more::Display;
 use internment::Intern;
 use itertools::Itertools;
+use rpds::VectorSync;
 use typed_builder::TypedBuilder;
 
 use crate::{
@@ -13,7 +14,7 @@ use crate::{
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct TranslationUnit {
-    pub declarations: Vec<ExternalDeclaration>,
+    pub declarations: VectorSync<ExternalDeclaration>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -26,7 +27,7 @@ pub enum ExternalDeclaration {
 pub enum Declaration {
     Declaration {
         specifiers: SpecifierList,
-        declarators: Vec<InitDeclarator>,
+        declarators: VectorSync<InitDeclarator>,
     },
     StaticAssert(StaticAssertDeclaration),
     Empty,
@@ -35,7 +36,7 @@ pub enum Declaration {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Display)]
 #[display("{}", self.specifiers.iter().format(" "))]
 pub struct SpecifierList {
-    pub specifiers: Vec<Specifier>,
+    pub specifiers: VectorSync<Specifier>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
@@ -143,14 +144,14 @@ pub enum Specifier {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct StructOrUnionSpecifier {
     pub name: Option<Intern<String>>,
-    pub declarations: Option<Vec<StructDeclaration>>,
+    pub declarations: Option<VectorSync<StructDeclaration>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum StructDeclaration {
     Declaration {
         specifiers: SpecifierList,
-        declarators: Vec<StructDeclarator>,
+        declarators: VectorSync<StructDeclarator>,
     },
     AnonymousStructOrUnion(SpecifierList),
     StaticAssert(StaticAssertDeclaration),
@@ -170,7 +171,7 @@ pub enum StructDeclarator {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct EnumSpecifier {
     pub name: Option<Intern<String>>,
-    pub enumerators: Option<Vec<Enumerator>>,
+    pub enumerators: Option<VectorSync<Enumerator>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
@@ -187,7 +188,7 @@ pub struct Declarator {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct Pointer {
-    pub qualifiers: Vec<TypeQualifier>,
+    pub qualifiers: VectorSync<TypeQualifier>,
     pub next: Option<Intern<Pointer>>,
 }
 
@@ -199,7 +200,7 @@ pub enum DirectDeclarator {
     #[display("{declarator}[{size}]")]
     Array {
         declarator: Intern<DirectDeclarator>,
-        qualifiers: Vec<TypeQualifier>,
+        qualifiers: VectorSync<TypeQualifier>,
         size: ArraySize,
     },
     #[display("{declarator}({params})")]
@@ -210,7 +211,7 @@ pub enum DirectDeclarator {
     #[display("{declarator}({})", identifiers.iter().format(", "))]
     OldStyleFunction {
         declarator: Intern<DirectDeclarator>,
-        identifiers: Vec<Intern<String>>,
+        identifiers: VectorSync<Intern<String>>,
     },
 }
 
@@ -224,7 +225,7 @@ pub enum ArraySize {
     Static(Intern<Expression>),
     #[display("static {} {}", qualifiers.iter().format(" "), size)]
     StaticQualified {
-        qualifiers: Vec<TypeQualifier>,
+        qualifiers: VectorSync<TypeQualifier>,
         size: Intern<Expression>,
     },
     Expression(Intern<Expression>),
@@ -232,7 +233,7 @@ pub enum ArraySize {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct ParameterTypeList {
-    pub parameters: Vec<ParameterDeclaration>,
+    pub parameters: VectorSync<ParameterDeclaration>,
     pub variadic: bool,
 }
 
@@ -259,7 +260,7 @@ pub enum DirectAbstractDeclarator {
     Declarator(Intern<AbstractDeclarator>),
     Array {
         declarator: Option<Intern<DirectAbstractDeclarator>>,
-        qualifiers: Vec<TypeQualifier>,
+        qualifiers: VectorSync<TypeQualifier>,
         size: ArraySize,
     },
     Function {
@@ -278,7 +279,7 @@ pub struct TypeName {
 pub enum Initializer {
     Expression(Intern<Expression>),
     List {
-        items: Vec<DesignatedInitializer>,
+        items: VectorSync<DesignatedInitializer>,
         trailing_comma: bool,
     },
 }
@@ -292,7 +293,7 @@ pub struct DesignatedInitializer {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Display)]
 #[display("{} = ", self.designators.iter().format(""))]
 pub struct Designation {
-    pub designators: Vec<Designator>,
+    pub designators: VectorSync<Designator>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
@@ -307,7 +308,7 @@ pub enum Designator {
 pub struct FunctionDefinition {
     pub specifiers: SpecifierList,
     pub declarator: Declarator,
-    pub declarations: Vec<Declaration>,
+    pub declarations: VectorSync<Declaration>,
     pub body: CompoundStatement,
 }
 
@@ -331,7 +332,7 @@ pub enum StringLiteral {
 #[display("_Generic({}, {})", self.expression, self.associations.iter().format(", "))]
 pub struct GenericSelection {
     pub expression: Intern<Expression>,
-    pub associations: Vec<GenericAssociation>,
+    pub associations: VectorSync<GenericAssociation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
@@ -437,8 +438,8 @@ pub enum UnaryOperator {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct CompoundStatement {
-    pub declarations: Vec<Declaration>,
-    pub statements: Vec<Statement>,
+    pub declarations: VectorSync<Declaration>,
+    pub statements: VectorSync<Statement>,
 }
 
 impl IndentDisplay for CompoundStatement {
@@ -639,7 +640,7 @@ pub enum Expression {
 
     Any(Intern<String>),
 
-    Comma(Vec<Expression>),
+    Comma(VectorSync<Expression>),
     Factor(Intern<Expression>),
 
     Call {

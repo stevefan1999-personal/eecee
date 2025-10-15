@@ -1,16 +1,17 @@
 use eecee::ast::*;
 use internment::Intern;
+use rpds::vector_sync;
 
 #[test]
 fn test_pointer_display() {
     let ptr = Pointer {
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         next: None,
     };
     assert_eq!(format!("{}", ptr), "*");
 
     let const_ptr = Pointer {
-        qualifiers: vec![TypeQualifier::Const],
+        qualifiers: vector_sync![TypeQualifier::Const],
         next: None,
     };
     assert_eq!(format!("{}", const_ptr), "* const");
@@ -19,11 +20,11 @@ fn test_pointer_display() {
 #[test]
 fn test_pointer_chain_display() {
     let inner_ptr = Pointer {
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         next: None,
     };
     let outer_ptr = Pointer {
-        qualifiers: vec![TypeQualifier::Const],
+        qualifiers: vector_sync![TypeQualifier::Const],
         next: Some(Intern::new(inner_ptr)),
     };
     assert_eq!(format!("{}", outer_ptr), "* const*");
@@ -40,7 +41,7 @@ fn test_direct_declarator_array() {
     let id = DirectDeclarator::Identifier(Intern::new("arr".to_string()));
     let arr = DirectDeclarator::Array {
         declarator: Intern::new(id),
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         size: ArraySize::Expression(Intern::new(Expression::Any(Intern::new("10".to_string())))),
     };
     assert_eq!(format!("{}", arr), "arr[10]");
@@ -72,7 +73,7 @@ fn test_declarator_display() {
 fn test_declarator_with_pointer() {
     let direct = DirectDeclarator::Identifier(Intern::new("ptr".to_string()));
     let ptr = Pointer {
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         next: None,
     };
     let decl = Declarator {
@@ -86,12 +87,12 @@ fn test_declarator_with_pointer() {
 fn test_parameter_type_list_display() {
     let param = ParameterDeclaration {
         specifiers: SpecifierList {
-            specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
+            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
         },
         declarator: None,
     };
     let params = ParameterTypeList {
-        parameters: vec![param],
+        parameters: vector_sync![param],
         variadic: false,
     };
     assert_eq!(format!("{}", params), "int");
@@ -101,12 +102,12 @@ fn test_parameter_type_list_display() {
 fn test_parameter_type_list_variadic() {
     let param = ParameterDeclaration {
         specifiers: SpecifierList {
-            specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
+            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
         },
         declarator: None,
     };
     let params = ParameterTypeList {
-        parameters: vec![param],
+        parameters: vector_sync![param],
         variadic: true,
     };
     assert_eq!(format!("{}", params), "int, ...");
@@ -115,7 +116,7 @@ fn test_parameter_type_list_variadic() {
 #[test]
 fn test_abstract_declarator_display() {
     let ptr = Pointer {
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         next: None,
     };
     let abs_decl = AbstractDeclarator {
@@ -130,7 +131,7 @@ fn test_direct_abstract_declarator_array() {
     let size = ArraySize::Expression(Intern::new(Expression::Any(Intern::new("10".to_string()))));
     let dad = DirectAbstractDeclarator::Array {
         declarator: None,
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         size,
     };
     assert_eq!(format!("{}", dad), "[10]");
@@ -152,10 +153,10 @@ fn test_old_style_function_declarator() {
         declarator: Intern::new(DirectDeclarator::Identifier(Intern::new(
             "func".to_string(),
         ))),
-        identifiers: vec![
+        identifiers: vector_sync![
             Intern::new("a".to_string()),
             Intern::new("b".to_string()),
-            Intern::new("c".to_string()),
+            Intern::new("c".to_string())
         ],
     };
     assert_eq!(format!("{}", old_style), "func(a, b, c)");
@@ -165,7 +166,7 @@ fn test_old_style_function_declarator() {
 fn test_array_size_static_qualified() {
     // Test ArraySize::StaticQualified
     let size = ArraySize::StaticQualified {
-        qualifiers: vec![TypeQualifier::Const, TypeQualifier::Restrict],
+        qualifiers: vector_sync![TypeQualifier::Const, TypeQualifier::Restrict],
         size: Intern::new(Expression::Any(Intern::new("10".to_string()))),
     };
     assert_eq!(format!("{}", size), "static const restrict 10");
@@ -176,11 +177,11 @@ fn test_parameter_declarator_abstract() {
     // Test ParameterDeclarator::Abstract
     let param = ParameterDeclaration {
         specifiers: SpecifierList {
-            specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
+            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
         },
         declarator: Some(ParameterDeclarator::Abstract(AbstractDeclarator {
             pointer: Some(Pointer {
-                qualifiers: vec![],
+                qualifiers: vector_sync![],
                 next: None,
             }),
             direct: None,
@@ -194,7 +195,7 @@ fn test_direct_abstract_declarator_declarator() {
     // Test DirectAbstractDeclarator::Declarator
     let inner = AbstractDeclarator {
         pointer: Some(Pointer {
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             next: None,
         }),
         direct: None,
@@ -208,7 +209,7 @@ fn test_direct_abstract_declarator_function_with_declarator() {
     // Test DirectAbstractDeclarator::Function with declarator
     let inner_dad = DirectAbstractDeclarator::Array {
         declarator: None,
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         size: ArraySize::Unknown,
     };
     let func_dad = DirectAbstractDeclarator::Function {
@@ -222,9 +223,9 @@ fn test_direct_abstract_declarator_function_with_declarator() {
 fn test_direct_abstract_declarator_function_with_params() {
     // Test DirectAbstractDeclarator::Function with params
     let params = ParameterTypeList {
-        parameters: vec![ParameterDeclaration {
+        parameters: vector_sync![ParameterDeclaration {
             specifiers: SpecifierList {
-                specifiers: vec![Specifier::Type(TypeSpecifier::Int)],
+                specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
             },
             declarator: None,
         }],
@@ -242,12 +243,12 @@ fn test_declarator_array_with_pointer() {
     // Test Declarator display with pointer and array
     let declarator = Declarator {
         pointer: Some(Pointer {
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             next: None,
         }),
         direct: DirectDeclarator::Array {
             declarator: Intern::new(DirectDeclarator::Identifier(Intern::new("arr".to_string()))),
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             size: ArraySize::Expression(Intern::new(Expression::Any(Intern::new(
                 "10".to_string(),
             )))),
@@ -266,13 +267,13 @@ fn test_declarator_function_with_pointer_and_inner_declarator() {
 
     let declarator = Declarator {
         pointer: Some(Pointer {
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             next: None,
         }),
         direct: DirectDeclarator::Function {
             declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(inner_declarator))),
             params: ParameterTypeList {
-                parameters: vec![],
+                parameters: vector_sync![],
                 variadic: false,
             },
         },
@@ -285,7 +286,7 @@ fn test_declarator_pointer_with_identifier() {
     // Test Declarator with pointer and Identifier (covers default case, line 1094)
     let declarator = Declarator {
         pointer: Some(Pointer {
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             next: None,
         }),
         direct: DirectDeclarator::Identifier(Intern::new("x".to_string())),
@@ -298,7 +299,7 @@ fn test_declarator_pointer_with_nested_declarator() {
     // Test Declarator with pointer and nested Declarator (covers default case, line 1094)
     let declarator = Declarator {
         pointer: Some(Pointer {
-            qualifiers: vec![TypeQualifier::Const],
+            qualifiers: vector_sync![TypeQualifier::Const],
             next: None,
         }),
         direct: DirectDeclarator::Declarator(Intern::new(Declarator {
@@ -314,7 +315,7 @@ fn test_declarator_function_pointer_with_identifier() {
     // Test line 1083: pointer + Function where inner declarator is Identifier (not Declarator)
     let declarator = Declarator {
         pointer: Some(Pointer {
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             next: None,
         }),
         direct: DirectDeclarator::Function {
@@ -322,7 +323,7 @@ fn test_declarator_function_pointer_with_identifier() {
                 "func".to_string(),
             ))),
             params: ParameterTypeList {
-                parameters: vec![],
+                parameters: vector_sync![],
                 variadic: false,
             },
         },
@@ -337,7 +338,7 @@ fn test_abstract_declarator_only_direct() {
         pointer: None,
         direct: Some(DirectAbstractDeclarator::Array {
             declarator: None,
-            qualifiers: vec![],
+            qualifiers: vector_sync![],
             size: ArraySize::Expression(Intern::new(Expression::Constant(Constant::Integer(
                 Intern::new("5".to_string()),
             )))),
@@ -355,7 +356,7 @@ fn test_direct_abstract_declarator_array_with_declarator() {
     };
     let array_dad = DirectAbstractDeclarator::Array {
         declarator: Some(Intern::new(inner)),
-        qualifiers: vec![],
+        qualifiers: vector_sync![],
         size: ArraySize::Expression(Intern::new(Expression::Constant(Constant::Integer(
             Intern::new("10".to_string()),
         )))),
