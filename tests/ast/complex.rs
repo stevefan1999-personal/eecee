@@ -4,7 +4,7 @@
 use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_function_pointer_returning_function_pointer() {
@@ -12,31 +12,21 @@ fn test_function_pointer_returning_function_pointer() {
     // This declares: complex is a pointer to a function that takes (int, char*)
     // and returns a pointer to a function that takes (float, double) and returns int
 
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
+    let specs = vector_sync![Specifier::Type(TypeSpecifier::Int)];
 
     // Inner function type: (float, double) -> int
     let inner_params = ParameterTypeList::builder()
         .parameters(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)].into())
                         .declarator(None)
                         .build(),
                 )
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)].into())
                         .declarator(None)
                         .build(),
                 ),
@@ -47,29 +37,21 @@ fn test_function_pointer_returning_function_pointer() {
     // Outer function type: (int, char*) -> (inner function pointer)
     let outer_params = ParameterTypeList::builder()
         .parameters(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(None)
                         .build(),
                 )
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)].into())
                         .declarator(Some(ParameterDeclarator::Abstract(
                             AbstractDeclarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
-                                        .qualifiers(VectorSync::new_sync())
+                                        .qualifiers(vector_sync![])
                                         .next(None)
                                         .build(),
                                 ))
@@ -87,7 +69,7 @@ fn test_function_pointer_returning_function_pointer() {
         Declarator::builder()
             .pointer(Some(
                 Pointer::builder()
-                    .qualifiers(VectorSync::new_sync())
+                    .qualifiers(vector_sync![])
                     .next(None)
                     .build(),
             ))
@@ -107,7 +89,7 @@ fn test_function_pointer_returning_function_pointer() {
     let declarator = Declarator::builder()
         .pointer(Some(
             Pointer::builder()
-                .qualifiers(VectorSync::new_sync())
+                .qualifiers(vector_sync![])
                 .next(None)
                 .build(),
         ))
@@ -123,8 +105,8 @@ fn test_function_pointer_returning_function_pointer() {
         .build();
 
     let decl = Declaration::Declaration {
-        specifiers: specs,
-        declarators: VectorSync::new_sync().push_back(
+        specifiers: specs.into(),
+        declarators: vector_sync![].push_back(
             InitDeclarator::builder()
                 .declarator(declarator)
                 .initializer(None)
@@ -154,16 +136,12 @@ fn test_deeply_nested_designated_initializers() {
 
     // Build innermost server struct initializers first
     let server0_init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "host".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "host".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::StringLiteral(StringLiteral::String(Intern::new(
                             "localhost".to_string(),
@@ -173,13 +151,9 @@ fn test_deeply_nested_designated_initializers() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "port".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "port".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("8080".to_string()))),
                     ))))
@@ -189,16 +163,12 @@ fn test_deeply_nested_designated_initializers() {
     };
 
     let server1_init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "host".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "host".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::StringLiteral(StringLiteral::String(Intern::new(
                             "backup".to_string(),
@@ -208,13 +178,9 @@ fn test_deeply_nested_designated_initializers() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "port".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "port".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("8081".to_string()))),
                     ))))
@@ -225,44 +191,27 @@ fn test_deeply_nested_designated_initializers() {
 
     // Build network.servers array initializer
     let network_init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(
-                                VectorSync::new_sync()
-                                    .push_back(Designator::Field(Intern::new(
-                                        "servers".to_string(),
-                                    )))
-                                    .push_back(Designator::Index(Intern::new(
-                                        Expression::Constant(Constant::Integer(Intern::new(
-                                            "0".to_string(),
-                                        ))),
-                                    ))),
-                            )
-                            .build(),
-                    ))
+                    .designation(vector_sync![
+                        Designator::Field(Intern::new("servers".to_string())),
+                        Designator::Index(Intern::new(Expression::Constant(Constant::Integer(
+                            Intern::new("0".to_string())
+                        ))))
+                    ])
                     .initializer(Intern::new(server0_init))
                     .build(),
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(
-                                VectorSync::new_sync()
-                                    .push_back(Designator::Field(Intern::new(
-                                        "servers".to_string(),
-                                    )))
-                                    .push_back(Designator::Index(Intern::new(
-                                        Expression::Constant(Constant::Integer(Intern::new(
-                                            "1".to_string(),
-                                        ))),
-                                    ))),
-                            )
-                            .build(),
-                    ))
+                    .designation(
+                        vector_sync![]
+                            .push_back(Designator::Field(Intern::new("servers".to_string())))
+                            .push_back(Designator::Index(Intern::new(Expression::Constant(
+                                Constant::Integer(Intern::new("1".to_string())),
+                            )))),
+                    )
                     .initializer(Intern::new(server1_init))
                     .build(),
             ),
@@ -271,18 +220,12 @@ fn test_deeply_nested_designated_initializers() {
 
     // Build flags array initializer
     let flags_init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Index(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "0".to_string()
-                                ))),
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Index(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
                     ))))
@@ -290,15 +233,9 @@ fn test_deeply_nested_designated_initializers() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Index(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "2".to_string()
-                                ))),
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Index(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
                     ))))
@@ -306,15 +243,9 @@ fn test_deeply_nested_designated_initializers() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Index(Intern::new(
-                                Expression::Constant(Constant::Integer(Intern::new(
-                                    "7".to_string()
-                                ))),
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Index(Intern::new(
+                        Expression::Constant(Constant::Integer(Intern::new("7".to_string()))),
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
                     ))))
@@ -325,28 +256,20 @@ fn test_deeply_nested_designated_initializers() {
 
     // Build the final top-level initializer
     let init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "network".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "network".to_string()
+                    ))])
                     .initializer(Intern::new(network_init))
                     .build(),
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "flags".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "flags".to_string()
+                    ))])
                     .initializer(Intern::new(flags_init))
                     .build(),
             ),
@@ -380,25 +303,19 @@ fn test_duffs_device() {
     //     }
     // }
 
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
-        .build();
+    let specs = vector_sync![Specifier::Type(TypeSpecifier::Void)];
 
     let params = ParameterTypeList::builder()
         .parameters(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
-                                        .qualifiers(VectorSync::new_sync())
+                                        .qualifiers(vector_sync![])
                                         .next(None)
                                         .build(),
                                 ))
@@ -411,16 +328,12 @@ fn test_duffs_device() {
                 )
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
-                                        .qualifiers(VectorSync::new_sync())
+                                        .qualifiers(vector_sync![])
                                         .next(None)
                                         .build(),
                                 ))
@@ -433,11 +346,7 @@ fn test_duffs_device() {
                 )
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(None)
@@ -477,9 +386,9 @@ fn test_duffs_device() {
     let do_while_body = Statement::DoWhile {
         body: Intern::new(Statement::Compound(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
+                .declarations(vector_sync![])
                 .statements(
-                    VectorSync::new_sync()
+                    vector_sync![]
                         .push_back(create_assignment())
                         .push_back(Statement::Case {
                             expr: Expression::Constant(Constant::Integer(Intern::new(
@@ -540,8 +449,8 @@ fn test_duffs_device() {
 
     let switch_body = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
-            .statements(VectorSync::new_sync().push_back(Statement::Case {
+            .declarations(vector_sync![])
+            .statements(vector_sync![].push_back(Statement::Case {
                 expr: Expression::Constant(Constant::Integer(Intern::new("0".to_string()))),
                 stmt: Intern::new(do_while_body),
             }))
@@ -549,7 +458,7 @@ fn test_duffs_device() {
     );
 
     let func_def = FunctionDefinition::builder()
-        .specifiers(specs)
+        .specifiers(specs.into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -561,14 +470,12 @@ fn test_duffs_device() {
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
                 .declarations(vector_sync![Declaration::Declaration {
-                    specifiers: SpecifierList::builder()
-                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                        .build(),
-                    declarators: VectorSync::new_sync().push_back(
+                    specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
+                    declarators: vector_sync![].push_back(
                         InitDeclarator::builder()
                             .declarator(
                                 Declarator::builder()
@@ -600,7 +507,7 @@ fn test_duffs_device() {
                             .build()
                     ),
                 }])
-                .statements(VectorSync::new_sync().push_back(Statement::Switch {
+                .statements(vector_sync![].push_back(Statement::Switch {
                     cond: Expression::Binary {
                         left: Intern::new(Expression::Identifier(Intern::new(
                             "count".parse().unwrap(),
@@ -743,16 +650,12 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
             arg: Intern::new(Expression::Cast {
                 type_name: Intern::new(
                     TypeName::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(
                             AbstractDeclarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
-                                        .qualifiers(VectorSync::new_sync())
+                                        .qualifiers(vector_sync![])
                                         .next(None)
                                         .build(),
                                 ))
@@ -766,17 +669,13 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                         type_name: Intern::new(
                             TypeName::builder()
                                 .specifiers(
-                                    SpecifierList::builder()
-                                        .specifiers(vector_sync![Specifier::Type(
-                                            TypeSpecifier::Char
-                                        )])
-                                        .build(),
+                                    vector_sync![Specifier::Type(TypeSpecifier::Char)].into(),
                                 )
                                 .declarator(Some(
                                     AbstractDeclarator::builder()
                                         .pointer(Some(
                                             Pointer::builder()
-                                                .qualifiers(VectorSync::new_sync())
+                                                .qualifiers(vector_sync![])
                                                 .next(None)
                                                 .build(),
                                         ))
@@ -798,18 +697,13 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                         right: Intern::new(Expression::SizeofType(Intern::new(
                             TypeName::builder()
                                 .specifiers(
-                                    SpecifierList::builder()
-                                        .specifiers(vector_sync![Specifier::Type(
-                                            TypeSpecifier::Struct(
-                                                StructOrUnionSpecifier::builder()
-                                                    .name(Some(Intern::new(
-                                                        "data".parse().unwrap()
-                                                    )))
-                                                    .declarations(None)
-                                                    .build(),
-                                            )
-                                        )])
-                                        .build(),
+                                    vector_sync![Specifier::Type(TypeSpecifier::Struct(
+                                        StructOrUnionSpecifier::builder()
+                                            .name(Some(Intern::new("data".parse().unwrap())))
+                                            .declarations(None)
+                                            .build(),
+                                    ))]
+                                    .into(),
                                 )
                                 .declarator(None)
                                 .build(),

@@ -2,7 +2,7 @@ use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use indoc::indoc;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_enumerator() {
@@ -27,7 +27,7 @@ fn test_enum_with_explicit_values() {
     let enum_spec = EnumSpecifier::builder()
         .name(Some(Intern::new("status".parse().unwrap())))
         .enumerators(Some(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     Enumerator::builder()
                         .name(Intern::new("OK".parse().unwrap()))
@@ -78,16 +78,14 @@ fn test_complex_struct_with_bitfields() {
     let struct_spec = StructOrUnionSpecifier::builder()
         .name(Some(Intern::new("packet".parse().unwrap())))
         .declarations(Some(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(StructDeclaration::Declaration {
-                    specifiers: SpecifierList::builder()
-                        .specifiers(
-                            VectorSync::new_sync()
-                                .push_back(Specifier::Type(TypeSpecifier::Unsigned))
-                                .push_back(Specifier::Type(TypeSpecifier::Int)),
-                        )
-                        .build(),
-                    declarators: VectorSync::new_sync()
+                    specifiers: vector_sync![]
+                        .push_back(Specifier::Type(TypeSpecifier::Unsigned))
+                        .push_back(Specifier::Type(TypeSpecifier::Int))
+                        .into(),
+
+                    declarators: vector_sync![]
                         .push_back(StructDeclarator::Declarator {
                             declarator: Declarator::builder()
                                 .pointer(None)
@@ -112,9 +110,9 @@ fn test_complex_struct_with_bitfields() {
                         }),
                 })
                 .push_back(StructDeclaration::Declaration {
-                    specifiers: SpecifierList::builder()
-                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
-                        .build(),
+                    specifiers: vector_sync![]
+                        .push_back(Specifier::Type(TypeSpecifier::Char))
+                        .into(),
                     declarators: vector_sync![StructDeclarator::Declarator {
                         declarator: Declarator::builder()
                             .pointer(None)
@@ -122,7 +120,7 @@ fn test_complex_struct_with_bitfields() {
                                 declarator: Intern::new(DirectDeclarator::Identifier(Some(
                                     Intern::new("data".parse().unwrap(),)
                                 ))),
-                                qualifiers: VectorSync::new_sync(),
+                                qualifiers: vector_sync![],
                                 size: ArraySize::Expression(Intern::new(Expression::Constant(
                                     Constant::Integer(Intern::new("256".to_string())),
                                 ))),
@@ -153,14 +151,13 @@ fn test_complex_struct_with_bitfields() {
 fn test_struct_anonymous_union() {
     // Test StructDeclaration::AnonymousStructOrUnion
     let anon_union = StructDeclaration::AnonymousStructOrUnion(
-        SpecifierList::builder()
-            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Union(
-                StructOrUnionSpecifier::builder()
-                    .name(Some(Intern::new("data".parse().unwrap())))
-                    .declarations(None)
-                    .build(),
-            ))])
-            .build(),
+        vector_sync![Specifier::Type(TypeSpecifier::Union(
+            StructOrUnionSpecifier::builder()
+                .name(Some(Intern::new("data".parse().unwrap())))
+                .declarations(None)
+                .build(),
+        ))]
+        .into(),
     );
 
     let printer = IndentContext::new("    ");
@@ -187,9 +184,9 @@ fn test_struct_without_name() {
     let struct_spec = StructOrUnionSpecifier::builder()
         .name(None)
         .declarations(Some(vector_sync![StructDeclaration::Declaration {
-            specifiers: SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
+            specifiers: vector_sync![]
+                .push_back(Specifier::Type(TypeSpecifier::Int))
+                .into(),
             declarators: vector_sync![StructDeclarator::Declarator {
                 declarator: Declarator::builder()
                     .pointer(None)
@@ -213,7 +210,7 @@ fn test_enum_without_name() {
     let enum_spec = EnumSpecifier::builder()
         .name(None)
         .enumerators(Some(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     Enumerator::builder()
                         .name(Intern::new("A".parse().unwrap()))
@@ -242,11 +239,11 @@ fn test_struct_static_assert() {
     let struct_with_assert = StructOrUnionSpecifier::builder()
         .name(Some(Intern::new("validated".parse().unwrap())))
         .declarations(Some(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(StructDeclaration::Declaration {
-                    specifiers: SpecifierList::builder()
-                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                        .build(),
+                    specifiers: vector_sync![]
+                        .push_back(Specifier::Type(TypeSpecifier::Int))
+                        .into(),
                     declarators: vector_sync![StructDeclarator::Declarator {
                         declarator: Declarator::builder()
                             .pointer(None)
@@ -263,11 +260,7 @@ fn test_struct_static_assert() {
                             left: Intern::new(Expression::SizeofType(Intern::new(
                                 TypeName::builder()
                                     .specifiers(
-                                        SpecifierList::builder()
-                                            .specifiers(vector_sync![Specifier::Type(
-                                                TypeSpecifier::Int
-                                            )])
-                                            .build(),
+                                        vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
                                     )
                                     .declarator(None)
                                     .build(),
@@ -295,9 +288,9 @@ fn test_struct_static_assert() {
 fn test_struct_declaration_display() {
     // Test StructDeclaration Display trait (lines 858, 861)
     let decl = StructDeclaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-            .build(),
+        specifiers: vector_sync![]
+            .push_back(Specifier::Type(TypeSpecifier::Int))
+            .into(),
         declarators: vector_sync![StructDeclarator::Declarator {
             declarator: Declarator::builder()
                 .pointer(None)

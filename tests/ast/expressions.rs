@@ -1,6 +1,6 @@
 use eecee::ast::*;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_expr_display_any() {
@@ -17,7 +17,7 @@ fn test_expr_display_comma_single() {
 
 #[test]
 fn test_expr_display_comma_multiple() {
-    let exprs = VectorSync::new_sync()
+    let exprs = vector_sync![]
         .push_back(Expression::Any(Intern::new("a".to_string())))
         .push_back(Expression::Any(Intern::new("b".to_string())))
         .push_back(Expression::Any(Intern::new("c".to_string())));
@@ -27,7 +27,7 @@ fn test_expr_display_comma_multiple() {
 
 #[test]
 fn test_expr_display_comma_empty() {
-    let expr = Expression::Comma(VectorSync::new_sync());
+    let expr = Expression::Comma(vector_sync![]);
     assert_eq!(format!("{}", expr), "");
 }
 
@@ -41,7 +41,7 @@ fn test_expr_display_factor() {
 #[test]
 fn test_expr_display_call_no_args() {
     let func = Intern::new(Expression::Any(Intern::new("func".to_string())));
-    let args = Intern::new(Expression::Comma(VectorSync::new_sync()));
+    let args = Intern::new(Expression::Comma(vector_sync![]));
     let expr = Expression::Call { func, args };
     assert_eq!(format!("{}", expr), "func()");
 }
@@ -146,7 +146,7 @@ fn test_expr_display_complex_call() {
         right: c,
     };
     let args = Intern::new(Expression::Comma(
-        VectorSync::new_sync().push_back(a).push_back(add),
+        vector_sync![].push_back(a).push_back(add),
     ));
     let expr = Expression::Call { func, args };
     assert_eq!(format!("{}", expr), "func(a, b + c)");
@@ -174,10 +174,13 @@ fn test_expr_display_ptr_member() {
 
 #[test]
 fn test_expr_display_cast() {
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let expr = Intern::new(Expression::Any(Intern::new("x".to_string())));
     let cast_expr = Expression::Cast { type_name, expr };
     assert_eq!(format!("{}", cast_expr), "(int)x");
@@ -220,20 +223,26 @@ fn test_expression_sizeof_expr() {
 
 #[test]
 fn test_expression_sizeof_type() {
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let expr = Expression::SizeofType(type_name);
     assert_eq!(format!("{}", expr), "sizeof(int)");
 }
 
 #[test]
 fn test_expression_alignof_type() {
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Double)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let expr = Expression::AlignofType(type_name);
     assert_eq!(format!("{}", expr), "_Alignof(double)");
 }
@@ -267,15 +276,11 @@ fn test_generic_selection() {
             "x".parse().unwrap(),
         ))))
         .associations(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(GenericAssociation::Type {
                     type_name: Intern::new(
                         TypeName::builder()
-                            .specifiers(
-                                SpecifierList::builder()
-                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                                    .build(),
-                            )
+                            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                             .declarator(None)
                             .build(),
                     ),
@@ -286,11 +291,7 @@ fn test_generic_selection() {
                 .push_back(GenericAssociation::Type {
                     type_name: Intern::new(
                         TypeName::builder()
-                            .specifiers(
-                                SpecifierList::builder()
-                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)])
-                                    .build(),
-                            )
+                            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)].into())
                             .declarator(None)
                             .build(),
                     ),
@@ -314,30 +315,25 @@ fn test_compound_literal() {
     let type_name = Intern::new(
         TypeName::builder()
             .specifiers(
-                SpecifierList::builder()
-                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Struct(
-                        StructOrUnionSpecifier::builder()
-                            .name(Some(Intern::new("point".parse().unwrap())))
-                            .declarations(None)
-                            .build(),
-                    ))])
-                    .build(),
+                vector_sync![Specifier::Type(TypeSpecifier::Struct(
+                    StructOrUnionSpecifier::builder()
+                        .name(Some(Intern::new("point".parse().unwrap())))
+                        .declarations(None)
+                        .build(),
+                ))]
+                .into(),
             )
             .declarator(None)
             .build(),
     );
 
     let initializer = Intern::new(Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "x".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "x".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
                     ))))
@@ -345,13 +341,9 @@ fn test_compound_literal() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "y".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "y".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
                     ))))
@@ -533,10 +525,13 @@ fn test_expression_precedence_ternary_parentheses_needed() {
 #[test]
 fn test_cast_precedence() {
     // Test cast precedence: (int)a + b should display as (int)a + b (no extra parens needed)
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
     let cast_a = Expression::Cast { type_name, expr: a };
     let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
@@ -551,10 +546,13 @@ fn test_cast_precedence() {
 #[test]
 fn test_cast_precedence_multiplication() {
     // Test cast with multiplication: (int)a * b should display as (int)a * b
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
     let cast_a = Expression::Cast { type_name, expr: a };
     let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
@@ -568,10 +566,13 @@ fn test_cast_precedence_multiplication() {
 
 #[test]
 fn test_cast_precedence_multiplication_higher() {
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
     let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
     let mul = Expression::Binary {
@@ -589,16 +590,14 @@ fn test_cast_precedence_multiplication_higher() {
 #[test]
 fn test_cast_precedence_pointer_arithmetic() {
     // Test cast precedence with pointer arithmetic: (char*)heap + offset should be ((char*)heap) + offset
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
-        .build();
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Char)];
     let pointer = Pointer::builder()
-        .qualifiers(VectorSync::new_sync())
+        .qualifiers(vector_sync![])
         .next(None)
         .build();
     let type_name = Intern::new(
         TypeName::builder()
-            .specifiers(sql)
+            .specifiers(sql.into())
             .declarator(Some(
                 AbstractDeclarator::builder()
                     .pointer(Some(pointer))
@@ -626,16 +625,14 @@ fn test_cast_precedence_pointer_arithmetic() {
 #[test]
 fn test_cast_precedence_with_factor() {
     // Test cast precedence where inner expression needs parentheses: (char*)(heap + offset)
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
-        .build();
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Char)];
     let pointer = Pointer::builder()
-        .qualifiers(VectorSync::new_sync())
+        .qualifiers(vector_sync![])
         .next(None)
         .build();
     let type_name = Intern::new(
         TypeName::builder()
-            .specifiers(sql)
+            .specifiers(sql.into())
             .declarator(Some(
                 AbstractDeclarator::builder()
                     .pointer(Some(pointer))
@@ -724,10 +721,13 @@ fn test_expression_display_ternary_no_parens_else() {
 #[test]
 fn test_expression_display_cast_no_parens() {
     // Test cast display where expr doesn't need parens
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let expr = Intern::new(Expression::Identifier(Intern::new("x".parse().unwrap())));
     let cast_expr = Expression::Cast { type_name, expr };
     assert_eq!(format!("{}", cast_expr), "(int)x");
@@ -1040,10 +1040,13 @@ fn test_expression_precedence_complex_nested() {
 #[test]
 fn test_expression_precedence_cast_in_complex() {
     // Test cast precedence in complex expression: (int)a + b * c
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
     let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
     let c = Intern::new(Expression::Identifier(Intern::new("c".parse().unwrap())));
@@ -1066,10 +1069,13 @@ fn test_expression_precedence_cast_in_complex() {
 #[test]
 fn test_expression_precedence_ternary_with_cast() {
     // Test ternary with cast: (int)a ? b + c : d * e
-    let sql = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-    let type_name = Intern::new(TypeName::builder().specifiers(sql).declarator(None).build());
+    let sql = vector_sync![Specifier::Type(TypeSpecifier::Int)];
+    let type_name = Intern::new(
+        TypeName::builder()
+            .specifiers(sql.into())
+            .declarator(None)
+            .build(),
+    );
     let a = Intern::new(Expression::Identifier(Intern::new("a".parse().unwrap())));
     let b = Intern::new(Expression::Identifier(Intern::new("b".parse().unwrap())));
     let c = Intern::new(Expression::Identifier(Intern::new("c".parse().unwrap())));
@@ -1232,21 +1238,13 @@ fn test_expression_precedence_cast_nested() {
     // Test nested cast: (int)((double)a + b) (implicit parentheses)
     let int_type = Intern::new(
         TypeName::builder()
-            .specifiers(
-                SpecifierList::builder()
-                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                    .build(),
-            )
+            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
             .declarator(None)
             .build(),
     );
     let double_type = Intern::new(
         TypeName::builder()
-            .specifiers(
-                SpecifierList::builder()
-                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)])
-                    .build(),
-            )
+            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)].into())
             .declarator(None)
             .build(),
     );

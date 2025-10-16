@@ -1,7 +1,7 @@
 use eecee::ast::*;
 use eecee::indent_printer::IndentContext;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_stmt_display_expr() {
@@ -15,9 +15,7 @@ fn test_stmt_display_compound_with_declare_no_init() {
     let stmt = Statement::Compound(
         CompoundStatement::builder()
             .declarations(vector_sync![Declaration::Declaration {
-                specifiers: SpecifierList::builder()
-                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                    .build(),
+                specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
                 declarators: vector_sync![
                     InitDeclarator::builder()
                         .declarator(
@@ -32,7 +30,7 @@ fn test_stmt_display_compound_with_declare_no_init() {
                         .build()
                 ],
             }])
-            .statements(VectorSync::new_sync())
+            .statements(vector_sync![])
             .build(),
     );
     assert_eq!(format!("{}", stmt), "{\n    int a;\n}\n");
@@ -44,9 +42,7 @@ fn test_stmt_display_compound_with_declare_with_init() {
     let stmt = Statement::Compound(
         CompoundStatement::builder()
             .declarations(vector_sync![Declaration::Declaration {
-                specifiers: SpecifierList::builder()
-                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)])
-                    .build(),
+                specifiers: vector_sync![Specifier::Type(TypeSpecifier::Char)].into(),
                 declarators: vector_sync![
                     InitDeclarator::builder()
                         .declarator(
@@ -61,7 +57,7 @@ fn test_stmt_display_compound_with_declare_with_init() {
                         .build()
                 ],
             }])
-            .statements(VectorSync::new_sync())
+            .statements(vector_sync![])
             .build(),
     );
     assert_eq!(
@@ -134,8 +130,8 @@ fn test_stmt_display_while() {
 fn test_stmt_display_compound_empty() {
     let stmt = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
-            .statements(VectorSync::new_sync())
+            .declarations(vector_sync![])
+            .statements(vector_sync![])
             .build(),
     );
     assert_eq!(format!("{}", stmt), "{\n}\n");
@@ -147,8 +143,8 @@ fn test_stmt_display_compound_with_stmts() {
     let stmt2 = Statement::Return { value: None };
     let stmt = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
-            .statements(VectorSync::new_sync().push_back(stmt1).push_back(stmt2))
+            .declarations(vector_sync![])
+            .statements(vector_sync![].push_back(stmt1).push_back(stmt2))
             .build(),
     );
     let expected = "{\n    a = 1;\n    return;\n}\n";
@@ -164,7 +160,7 @@ fn test_stmt_display_nested_if_in_compound() {
     };
     let compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(vector_sync![inner_if])
             .build(),
     );
@@ -177,9 +173,9 @@ fn test_stmt_display_if_with_compound_body() {
     let cond = Expression::Any(Intern::new("x > 0".to_string()));
     let then_compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Expression(Expression::Any(Intern::new(
                         "printf(\"positive\")".to_string(),
                     ))))
@@ -191,9 +187,9 @@ fn test_stmt_display_if_with_compound_body() {
     );
     let else_compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Expression(Expression::Any(Intern::new(
                         "printf(\"non-positive\")".to_string(),
                     ))))
@@ -225,9 +221,9 @@ fn test_stmt_display_while_with_compound_body() {
     let cond = Expression::Any(Intern::new("i < 10".to_string()));
     let body_compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Expression(Expression::Any(Intern::new(
                         "printf(\"%d\\n\", i)".to_string(),
                     ))))
@@ -264,9 +260,7 @@ fn test_stmt_display_goto() {
 #[test]
 fn test_stmt_display_for() {
     let init = ForInit::Declaration(Declaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-            .build(),
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(
@@ -330,9 +324,9 @@ fn test_stmt_display_switch() {
     let cond = Expression::Any(Intern::new("x".to_string()));
     let case1_stmt = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Expression(Expression::Any(Intern::new(
                         "printf(\"one\")".to_string(),
                     ))))
@@ -344,9 +338,9 @@ fn test_stmt_display_switch() {
     );
     let case2_stmt = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Expression(Expression::Any(Intern::new(
                         "printf(\"two\")".to_string(),
                     ))))
@@ -361,9 +355,9 @@ fn test_stmt_display_switch() {
     )));
     let body = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(Statement::Case {
                         expr: Expression::Any(Intern::new("1".to_string())),
                         stmt: Intern::new(case1_stmt),
@@ -413,7 +407,7 @@ fn test_pretty_print_compound() {
     let inner_stmt = Statement::Expression(Expression::Any(Intern::new("x".to_string())));
     let compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(vector_sync![inner_stmt])
             .build(),
     );
@@ -427,16 +421,16 @@ fn test_pretty_print_nested_compound() {
     let inner_stmt = Statement::Expression(Expression::Any(Intern::new("y".to_string())));
     let inner_compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(vector_sync![inner_stmt])
             .build(),
     );
     let outer_stmt = Statement::Expression(Expression::Any(Intern::new("x".to_string())));
     let outer_compound = Statement::Compound(
         CompoundStatement::builder()
-            .declarations(VectorSync::new_sync())
+            .declarations(vector_sync![])
             .statements(
-                VectorSync::new_sync()
+                vector_sync![]
                     .push_back(outer_stmt)
                     .push_back(inner_compound),
             )
@@ -482,9 +476,7 @@ fn test_for_init_expression_display() {
 fn test_for_init_declaration_no_initializer() {
     // Test ForInit::Declaration without initializer (line 486 coverage)
     let for_init = ForInit::Declaration(Declaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-            .build(),
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(

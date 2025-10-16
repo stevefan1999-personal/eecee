@@ -1,7 +1,7 @@
 use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_static_assert_declaration() {
@@ -34,9 +34,6 @@ fn test_declaration_empty() {
 
 #[test]
 fn test_declaration_with_init_declarator() {
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
     let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
     let init = Intern::new(Expression::Any(Intern::new("10".to_string())));
@@ -45,7 +42,7 @@ fn test_declaration_with_init_declarator() {
         .initializer(Some(Initializer::Expression(init)))
         .build();
     let decl = Declaration::Declaration {
-        specifiers: specs,
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![init_decl],
     };
 
@@ -58,22 +55,18 @@ fn test_declaration_with_init_declarator() {
 
 #[test]
 fn test_function_definition_simple() {
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
-        .build();
-
     let direct = DirectDeclarator::Identifier(Some(Intern::new("test".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
     let body = CompoundStatement::builder()
-        .declarations(VectorSync::new_sync())
-        .statements(VectorSync::new_sync())
+        .declarations(vector_sync![])
+        .statements(vector_sync![])
         .build();
 
     let func_def = FunctionDefinition::builder()
-        .specifiers(specs)
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)].into())
         .declarator(declarator)
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(body)
         .build();
 
@@ -86,24 +79,22 @@ fn test_function_definition_simple() {
 
 #[test]
 fn test_external_declaration_function() {
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
+    let specs = vector_sync![Specifier::Type(TypeSpecifier::Int)];
 
     let direct = DirectDeclarator::Identifier(Some(Intern::new("main".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
     let body = CompoundStatement::builder()
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .statements(vector_sync![Statement::Return {
             value: Some(Expression::Any(Intern::new("0".to_string()))),
         }])
         .build();
 
     let func_def = FunctionDefinition::builder()
-        .specifiers(specs)
+        .specifiers(specs.into())
         .declarator(declarator)
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(body)
         .build();
 
@@ -122,11 +113,7 @@ fn test_static_assert() {
         .condition(Intern::new(Expression::Binary {
             left: Intern::new(Expression::SizeofType(Intern::new(
                 TypeName::builder()
-                    .specifiers(
-                        SpecifierList::builder()
-                            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                            .build(),
-                    )
+                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                     .declarator(None)
                     .build(),
             ))),
@@ -154,30 +141,23 @@ fn test_static_assert() {
 #[test]
 fn test_function_pointer_declaration() {
     // int (*callback)(void *data, int code);
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
 
     let ptr = Pointer::builder()
-        .qualifiers(VectorSync::new_sync())
+        .qualifiers(vector_sync![])
         .next(None)
         .build();
 
     let params = ParameterTypeList::builder()
         .parameters(
-            VectorSync::new_sync()
+            vector_sync![]
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(Some(
                                     Pointer::builder()
-                                        .qualifiers(VectorSync::new_sync())
+                                        .qualifiers(vector_sync![])
                                         .next(None)
                                         .build(),
                                 ))
@@ -190,11 +170,7 @@ fn test_function_pointer_declaration() {
                 )
                 .push_back(
                     ParameterDeclaration::builder()
-                        .specifiers(
-                            SpecifierList::builder()
-                                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                                .build(),
-                        )
+                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
                                 .pointer(None)
@@ -225,7 +201,7 @@ fn test_function_pointer_declaration() {
         .build();
 
     let decl = Declaration::Declaration {
-        specifiers: specs,
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(declarator)
@@ -244,9 +220,7 @@ fn test_function_pointer_declaration() {
 #[test]
 fn test_function_definition_with_old_style_declarations() {
     // Test FunctionDefinition with non-empty declarations
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
+    let specs = vector_sync![Specifier::Type(TypeSpecifier::Int)];
 
     let declarator = Declarator::builder()
         .pointer(None)
@@ -255,7 +229,7 @@ fn test_function_definition_with_old_style_declarations() {
                 "oldstyle".parse().unwrap(),
             )))),
             params: ParameterTypeList::builder()
-                .parameters(VectorSync::new_sync())
+                .parameters(vector_sync![])
                 .variadic(false)
                 .build(),
         })
@@ -263,9 +237,7 @@ fn test_function_definition_with_old_style_declarations() {
 
     // Old-style function with parameter declarations
     let param_decl = Declaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-            .build(),
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(
@@ -282,13 +254,13 @@ fn test_function_definition_with_old_style_declarations() {
     };
 
     let func_def = FunctionDefinition::builder()
-        .specifiers(specs)
+        .specifiers(specs.into())
         .declarator(declarator)
         .declarations(vector_sync![param_decl])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
-                .statements(VectorSync::new_sync())
+                .declarations(vector_sync![])
+                .statements(vector_sync![])
                 .build(),
         )
         .build();

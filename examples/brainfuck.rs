@@ -40,9 +40,6 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
     let mut statements = vector_sync![];
 
     // Declare tape: char tape[30000] = {0};
-    let tape_specifiers = SpecifierList {
-        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Char)],
-    };
     let tape_declarator = Declarator {
         pointer: None,
         direct: DirectDeclarator::Array {
@@ -55,7 +52,7 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
     };
     let tape_init = Initializer::List {
         items: vector_sync![DesignatedInitializer {
-            designation: None,
+            designation: vector_sync![],
             initializer: Intern::new(Initializer::Expression(Intern::new(Expression::Constant(
                 Constant::Integer(Intern::new("0".to_string()))
             )))),
@@ -63,7 +60,7 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
         trailing_comma: false,
     };
     let tape_decl = Declaration::Declaration {
-        specifiers: tape_specifiers,
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Char)].into(),
         declarators: vector_sync![InitDeclarator {
             declarator: tape_declarator,
             initializer: Some(tape_init),
@@ -73,9 +70,6 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
     declarations = declarations.push_back(tape_decl);
 
     // Declare ptr: char *ptr = tape;
-    let ptr_specifiers = SpecifierList {
-        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Char)],
-    };
     let ptr_declarator = Declarator {
         pointer: Some(Pointer {
             qualifiers: vector_sync![],
@@ -85,7 +79,7 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
     };
     let ptr_init = Initializer::Expression(tape_expr);
     let ptr_decl = Declaration::Declaration {
-        specifiers: ptr_specifiers,
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Char)].into(),
         declarators: vector_sync![InitDeclarator {
             declarator: ptr_declarator,
             initializer: Some(ptr_init),
@@ -190,9 +184,7 @@ fn brainfuck_to_c(bf: &str) -> TranslationUnit {
     };
 
     let main_func = FunctionDefinition {
-        specifiers: SpecifierList {
-            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
-        },
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarator: Declarator {
             pointer: None,
             direct: DirectDeclarator::Function {

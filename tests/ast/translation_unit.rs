@@ -2,14 +2,10 @@ use eecee::ast::*;
 use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 use indoc::indoc;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_translation_unit() {
-    let specs = SpecifierList::builder()
-        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-        .build();
-
     let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
     let declarator = Declarator::builder().pointer(None).direct(direct).build();
 
@@ -19,7 +15,7 @@ fn test_translation_unit() {
         .build();
 
     let decl = Declaration::Declaration {
-        specifiers: specs,
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarators: vector_sync![init_decl],
     };
 
@@ -42,41 +38,38 @@ fn test_complete_translation_unit() {
     // int add(int a, int b) { return a + b; }
 
     let typedef_decl = Declaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(
-                VectorSync::new_sync()
-                    .push_back(Specifier::StorageClass(StorageClassSpecifier::Typedef))
-                    .push_back(Specifier::Type(TypeSpecifier::Struct(
-                        StructOrUnionSpecifier::builder()
-                            .name(None)
-                            .declarations(Some(vector_sync![StructDeclaration::Declaration {
-                                specifiers: SpecifierList::builder()
-                                    .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
+        specifiers: vector_sync![
+            Specifier::StorageClass(StorageClassSpecifier::Typedef),
+            Specifier::Type(TypeSpecifier::Struct(
+                StructOrUnionSpecifier::builder()
+                    .name(None)
+                    .declarations(Some(vector_sync![StructDeclaration::Declaration {
+                        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
+                        declarators: vector_sync![
+                            StructDeclarator::Declarator {
+                                declarator: Declarator::builder()
+                                    .pointer(None)
+                                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                        "x".parse().unwrap(),
+                                    ))))
                                     .build(),
-                                declarators: VectorSync::new_sync()
-                                    .push_back(StructDeclarator::Declarator {
-                                        declarator: Declarator::builder()
-                                            .pointer(None)
-                                            .direct(DirectDeclarator::Identifier(Some(
-                                                Intern::new("x".parse().unwrap(),)
-                                            )))
-                                            .build(),
-                                        bitfield_width: None,
-                                    })
-                                    .push_back(StructDeclarator::Declarator {
-                                        declarator: Declarator::builder()
-                                            .pointer(None)
-                                            .direct(DirectDeclarator::Identifier(Some(
-                                                Intern::new("y".parse().unwrap(),)
-                                            )))
-                                            .build(),
-                                        bitfield_width: None,
-                                    }),
-                            }]))
-                            .build(),
-                    ))),
-            )
-            .build(),
+                                bitfield_width: None,
+                            },
+                            StructDeclarator::Declarator {
+                                declarator: Declarator::builder()
+                                    .pointer(None)
+                                    .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                        "y".parse().unwrap(),
+                                    ))))
+                                    .build(),
+                                bitfield_width: None,
+                            }
+                        ]
+                    }]))
+                    .build(),
+            ))
+        ]
+        .into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(
@@ -93,14 +86,12 @@ fn test_complete_translation_unit() {
     };
 
     let const_decl = Declaration::Declaration {
-        specifiers: SpecifierList::builder()
-            .specifiers(
-                VectorSync::new_sync()
-                    .push_back(Specifier::StorageClass(StorageClassSpecifier::Static))
-                    .push_back(Specifier::TypeQualifier(TypeQualifier::Const))
-                    .push_back(Specifier::Type(TypeSpecifier::Int)),
-            )
-            .build(),
+        specifiers: vector_sync![
+            Specifier::StorageClass(StorageClassSpecifier::Static),
+            Specifier::TypeQualifier(TypeQualifier::Const),
+            Specifier::Type(TypeSpecifier::Int)
+        ]
+        .into(),
         declarators: vector_sync![
             InitDeclarator::builder()
                 .declarator(
@@ -119,11 +110,7 @@ fn test_complete_translation_unit() {
     };
 
     let func_def = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -132,56 +119,43 @@ fn test_complete_translation_unit() {
                         "add".parse().unwrap(),
                     )))),
                     params: ParameterTypeList::builder()
-                        .parameters(
-                            VectorSync::new_sync()
-                                .push_back(
-                                    ParameterDeclaration::builder()
-                                        .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Int
-                                                )])
-                                                .build(),
-                                        )
-                                        .declarator(Some(ParameterDeclarator::Declarator(
-                                            Declarator::builder()
-                                                .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Some(
-                                                    Intern::new("a".parse().unwrap()),
-                                                )))
-                                                .build(),
-                                        )))
-                                        .build(),
+                        .parameters(vector_sync![
+                            ParameterDeclaration::builder()
+                                .specifiers(
+                                    vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
                                 )
-                                .push_back(
-                                    ParameterDeclaration::builder()
-                                        .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Int
-                                                )])
-                                                .build(),
-                                        )
-                                        .declarator(Some(ParameterDeclarator::Declarator(
-                                            Declarator::builder()
-                                                .pointer(None)
-                                                .direct(DirectDeclarator::Identifier(Some(
-                                                    Intern::new("b".parse().unwrap()),
-                                                )))
-                                                .build(),
-                                        )))
+                                .declarator(Some(ParameterDeclarator::Declarator(
+                                    Declarator::builder()
+                                        .pointer(None)
+                                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                            "a".parse().unwrap()
+                                        ),)))
                                         .build(),
-                                ),
-                        )
+                                )))
+                                .build(),
+                            ParameterDeclaration::builder()
+                                .specifiers(
+                                    vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
+                                )
+                                .declarator(Some(ParameterDeclarator::Declarator(
+                                    Declarator::builder()
+                                        .pointer(None)
+                                        .direct(DirectDeclarator::Identifier(Some(Intern::new(
+                                            "b".parse().unwrap()
+                                        ),)))
+                                        .build(),
+                                )))
+                                .build()
+                        ])
                         .variadic(false)
                         .build(),
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
+                .declarations(vector_sync![])
                 .statements(vector_sync![Statement::Return {
                     value: Some(Expression::Binary {
                         left: Intern::new(Expression::Identifier(Intern::new(
@@ -198,12 +172,11 @@ fn test_complete_translation_unit() {
         .build();
 
     let tu = TranslationUnit::builder()
-        .declarations(
-            VectorSync::new_sync()
-                .push_back(ExternalDeclaration::Declaration(typedef_decl))
-                .push_back(ExternalDeclaration::Declaration(const_decl))
-                .push_back(ExternalDeclaration::Function(func_def)),
-        )
+        .declarations(vector_sync![
+            ExternalDeclaration::Declaration(typedef_decl),
+            ExternalDeclaration::Declaration(const_decl),
+            ExternalDeclaration::Function(func_def)
+        ])
         .build();
 
     let printer = IndentContext::new("    ");

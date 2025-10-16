@@ -1,16 +1,12 @@
 use eecee::ast::*;
 use eecee::indent_printer::IndentContext;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_function_definition_display_no_params_no_body() {
     let func = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -19,17 +15,17 @@ fn test_function_definition_display_no_params_no_body() {
                         "foo".parse().unwrap(),
                     )))),
                     params: ParameterTypeList::builder()
-                        .parameters(VectorSync::new_sync())
+                        .parameters(vector_sync![])
                         .variadic(false)
                         .build(),
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
-                .statements(VectorSync::new_sync())
+                .declarations(vector_sync![])
+                .statements(vector_sync![])
                 .build(),
         )
         .build();
@@ -45,11 +41,7 @@ fn test_function_definition_display_no_params_no_body() {
 #[test]
 fn test_function_definition_display_with_params() {
     let func = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -59,15 +51,12 @@ fn test_function_definition_display_with_params() {
                     )))),
                     params: ParameterTypeList::builder()
                         .parameters(
-                            VectorSync::new_sync()
+                            vector_sync![]
                                 .push_back(
                                     ParameterDeclaration::builder()
                                         .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Int
-                                                )])
-                                                .build(),
+                                            vector_sync![Specifier::Type(TypeSpecifier::Int)]
+                                                .into(),
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
@@ -82,11 +71,8 @@ fn test_function_definition_display_with_params() {
                                 .push_back(
                                     ParameterDeclaration::builder()
                                         .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Int
-                                                )])
-                                                .build(),
+                                            vector_sync![Specifier::Type(TypeSpecifier::Int)]
+                                                .into(),
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
@@ -104,11 +90,11 @@ fn test_function_definition_display_with_params() {
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
-                .statements(VectorSync::new_sync())
+                .declarations(vector_sync![])
+                .statements(vector_sync![])
                 .build(),
         )
         .build();
@@ -127,11 +113,7 @@ fn test_function_definition_display_with_body() {
         value: Some(Expression::Any(Intern::new("0".to_string()))),
     };
     let func = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -140,16 +122,16 @@ fn test_function_definition_display_with_body() {
                         "main".parse().unwrap(),
                     )))),
                     params: ParameterTypeList::builder()
-                        .parameters(VectorSync::new_sync())
+                        .parameters(vector_sync![])
                         .variadic(false)
                         .build(),
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
+                .declarations(vector_sync![])
                 .statements(vector_sync![return_stmt])
                 .build(),
         )
@@ -163,11 +145,7 @@ fn test_function_definition_display_with_body() {
 #[test]
 fn test_function_definition_display_complex() {
     let func = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -177,15 +155,12 @@ fn test_function_definition_display_complex() {
                     )))),
                     params: ParameterTypeList::builder()
                         .parameters(
-                            VectorSync::new_sync()
+                            vector_sync![]
                                 .push_back(
                                     ParameterDeclaration::builder()
                                         .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Int
-                                                )])
-                                                .build(),
+                                            vector_sync![Specifier::Type(TypeSpecifier::Int)]
+                                                .into(),
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
@@ -200,17 +175,14 @@ fn test_function_definition_display_complex() {
                                 .push_back(
                                     ParameterDeclaration::builder()
                                         .specifiers(
-                                            SpecifierList::builder()
-                                                .specifiers(vector_sync![Specifier::Type(
-                                                    TypeSpecifier::Char
-                                                )])
-                                                .build(),
+                                            vector_sync![Specifier::Type(TypeSpecifier::Char)]
+                                                .into(),
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
                                                 .pointer(Some(
                                                     Pointer::builder()
-                                                        .qualifiers(VectorSync::new_sync())
+                                                        .qualifiers(vector_sync![])
                                                         .next(None)
                                                         .build(),
                                                 ))
@@ -227,13 +199,11 @@ fn test_function_definition_display_complex() {
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
                 .declarations(vector_sync![Declaration::Declaration {
-                    specifiers: SpecifierList::builder()
-                        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                        .build(),
+                    specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
                     declarators: vector_sync![
                         InitDeclarator::builder()
                             .declarator(
@@ -273,11 +243,7 @@ fn test_pretty_print_function_definition() {
         value: Some(Expression::Any(Intern::new("42".to_string()))),
     };
     let func = FunctionDefinition::builder()
-        .specifiers(
-            SpecifierList::builder()
-                .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)])
-                .build(),
-        )
+        .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
                 .pointer(None)
@@ -286,16 +252,16 @@ fn test_pretty_print_function_definition() {
                         "main".parse().unwrap(),
                     )))),
                     params: ParameterTypeList::builder()
-                        .parameters(VectorSync::new_sync())
+                        .parameters(vector_sync![])
                         .variadic(false)
                         .build(),
                 })
                 .build(),
         )
-        .declarations(VectorSync::new_sync())
+        .declarations(vector_sync![])
         .body(
             CompoundStatement::builder()
-                .declarations(VectorSync::new_sync())
+                .declarations(vector_sync![])
                 .statements(vector_sync![body_stmt])
                 .build(),
         )

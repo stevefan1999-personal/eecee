@@ -1,5 +1,5 @@
 use eecee::ast::*;
-use rpds::VectorSync;
+use rpds::vector_sync;
 
 #[test]
 fn test_storage_class_specifier_display() {
@@ -46,26 +46,22 @@ fn test_type_specifier_display() {
 
 #[test]
 fn test_declaration_specifiers_display() {
-    let specs = SpecifierList::builder()
-        .specifiers(
-            VectorSync::new_sync()
-                .push_back(Specifier::StorageClass(StorageClassSpecifier::Static))
-                .push_back(Specifier::Type(TypeSpecifier::Int))
-                .push_back(Specifier::TypeQualifier(TypeQualifier::Const)),
-        )
-        .build();
+    let specs: SpecifierList = vector_sync![
+        Specifier::StorageClass(StorageClassSpecifier::Static),
+        Specifier::Type(TypeSpecifier::Int),
+        Specifier::TypeQualifier(TypeQualifier::Const)
+    ]
+    .into();
     assert_eq!(format!("{}", specs), "static int const");
 }
 
 #[test]
 fn test_specifier_qualifier_list_display() {
-    let sql = SpecifierList::builder()
-        .specifiers(
-            VectorSync::new_sync()
-                .push_back(Specifier::Type(TypeSpecifier::Int))
-                .push_back(Specifier::TypeQualifier(TypeQualifier::Const)),
-        )
-        .build();
+    let sql: SpecifierList = vector_sync![
+        Specifier::Type(TypeSpecifier::Int),
+        Specifier::TypeQualifier(TypeQualifier::Const)
+    ]
+    .into();
     assert_eq!(format!("{}", sql), "int const");
 }
 

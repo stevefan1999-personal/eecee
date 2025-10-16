@@ -86,11 +86,10 @@ pub enum Declaration {
     Empty,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Display)]
-#[display("{}", self.specifiers.iter().format(" "))]
-pub struct SpecifierList {
-    pub specifiers: VectorSync<Specifier>,
-}
+#[derive(Debug, Clone, PartialEq, Eq, Hash, From, Display)]
+#[display("{}", self.0.iter().format(" "))]
+#[repr(transparent)]
+pub struct SpecifierList(VectorSync<Specifier>);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct InitDeclarator {
@@ -340,14 +339,8 @@ pub enum Initializer {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct DesignatedInitializer {
-    pub designation: Option<Designation>,
+    pub designation: VectorSync<Designator>,
     pub initializer: Intern<Initializer>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Display)]
-#[display("{} = ", self.designators.iter().format(""))]
-pub struct Designation {
-    pub designators: VectorSync<Designator>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
@@ -1066,8 +1059,8 @@ impl Display for Initializer {
 
 impl Display for DesignatedInitializer {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        if let Some(designation) = &self.designation {
-            write!(f, "{designation}")?;
+        if !self.designation.is_empty() {
+            write!(f, "{} = ", self.designation.iter().format(""))?;
         }
         write!(f, "{}", self.initializer)
     }

@@ -1,6 +1,6 @@
 use eecee::ast::*;
 use internment::Intern;
-use rpds::{VectorSync, vector_sync};
+use rpds::vector_sync;
 
 #[test]
 fn test_initializer_expression() {
@@ -12,7 +12,7 @@ fn test_initializer_expression() {
 #[test]
 fn test_initializer_list_empty() {
     let init = Initializer::List {
-        items: VectorSync::new_sync(),
+        items: vector_sync![],
         trailing_comma: false,
     };
     assert_eq!(format!("{}", init), "{  }");
@@ -30,32 +30,16 @@ fn test_designator_field() {
     let des = Designator::Field(Intern::new("member".to_string()));
     assert_eq!(format!("{}", des), ".member");
 }
-
-#[test]
-fn test_designation_display() {
-    let designators = VectorSync::new_sync()
-        .push_back(Designator::Field(Intern::new("x".to_string())))
-        .push_back(Designator::Index(Intern::new(Expression::Any(
-            Intern::new("0".to_string()),
-        ))));
-    let designation = Designation::builder().designators(designators).build();
-    assert_eq!(format!("{}", designation), ".x[0] = ");
-}
-
 #[test]
 fn test_designated_initializer_list() {
     // struct point p = { .x = 10, .y = 20 };
     let init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "x".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "x".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("10".to_string()))),
                     ))))
@@ -63,13 +47,9 @@ fn test_designated_initializer_list() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(Some(
-                        Designation::builder()
-                            .designators(vector_sync![Designator::Field(Intern::new(
-                                "y".to_string()
-                            ))])
-                            .build(),
-                    ))
+                    .designation(vector_sync![Designator::Field(Intern::new(
+                        "y".to_string()
+                    ))])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("20".to_string()))),
                     ))))
@@ -88,7 +68,7 @@ fn test_initializer_list_empty_with_trailing_comma() {
     use eecee::indent_printer::{IndentContext, IndentDisplay, IndentedFormatter};
 
     let init = Initializer::List {
-        items: VectorSync::new_sync(),
+        items: vector_sync![],
         trailing_comma: true,
     };
 
@@ -104,10 +84,10 @@ fn test_initializer_list_empty_with_trailing_comma() {
 fn test_initializer_list_with_trailing_comma() {
     // Test Initializer::List with non-empty items and trailing_comma (line 923)
     let init = Initializer::List {
-        items: VectorSync::new_sync()
+        items: vector_sync![]
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(None)
+                    .designation(vector_sync![])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("1".to_string()))),
                     ))))
@@ -115,7 +95,7 @@ fn test_initializer_list_with_trailing_comma() {
             )
             .push_back(
                 DesignatedInitializer::builder()
-                    .designation(None)
+                    .designation(vector_sync![])
                     .initializer(Intern::new(Initializer::Expression(Intern::new(
                         Expression::Constant(Constant::Integer(Intern::new("2".to_string()))),
                     ))))
@@ -136,7 +116,7 @@ fn test_initializer_indent_display_with_items() {
     let init = Initializer::List {
         items: vector_sync![
             DesignatedInitializer::builder()
-                .designation(None)
+                .designation(vector_sync![])
                 .initializer(Intern::new(Initializer::Expression(Intern::new(
                     Expression::Constant(Constant::Integer(Intern::new("1".to_string())),)
                 ))))

@@ -86,9 +86,7 @@ fn test_declarator_with_pointer() {
 #[test]
 fn test_parameter_type_list_display() {
     let param = ParameterDeclaration {
-        specifiers: SpecifierList {
-            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
-        },
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarator: None,
     };
     let params = ParameterTypeList {
@@ -101,9 +99,7 @@ fn test_parameter_type_list_display() {
 #[test]
 fn test_parameter_type_list_variadic() {
     let param = ParameterDeclaration {
-        specifiers: SpecifierList {
-            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
-        },
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarator: None,
     };
     let params = ParameterTypeList {
@@ -176,9 +172,7 @@ fn test_array_size_static_qualified() {
 fn test_parameter_declarator_abstract() {
     // Test ParameterDeclarator::Abstract
     let param = ParameterDeclaration {
-        specifiers: SpecifierList {
-            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
-        },
+        specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
         declarator: Some(ParameterDeclarator::Abstract(AbstractDeclarator {
             pointer: Some(Pointer {
                 qualifiers: vector_sync![],
@@ -224,9 +218,7 @@ fn test_direct_abstract_declarator_function_with_params() {
     // Test DirectAbstractDeclarator::Function with params
     let params = ParameterTypeList {
         parameters: vector_sync![ParameterDeclaration {
-            specifiers: SpecifierList {
-                specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)],
-            },
+            specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
             declarator: None,
         }],
         variadic: false,
