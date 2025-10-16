@@ -146,13 +146,13 @@ pub enum TypeSpecifier {
     Complex,
     #[display("_Imaginary")]
     Imaginary,
-    #[display("_Atomic{0}", _0)]
+    #[display("_Atomic{_0}")]
     Atomic(Intern<TypeName>),
-    #[display("struct {0}", _0)]
+    #[display("struct {_0}")]
     Struct(StructOrUnionSpecifier),
-    #[display("union {0}", _0)]
+    #[display("union {_0}")]
     Union(StructOrUnionSpecifier),
-    #[display("enum {0}", _0)]
+    #[display("enum {_0}")]
     Enum(EnumSpecifier),
     TypedefName(Intern<Identifier>),
 }
@@ -247,9 +247,9 @@ pub struct Pointer {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
 pub enum DirectDeclarator {
-    #[display("{0}", if let Some(_0) = _0 { _0 } else { "" })]
+    #[display("{}", if let Some(_0) = _0 { _0 } else { "" })]
     Identifier(Option<Intern<Identifier>>),
-    #[display("({0})", _0)]
+    #[display("({_0})")]
     Declarator(Intern<Declarator>),
     #[display("{declarator}[{size}]")]
     Array {
@@ -352,9 +352,9 @@ pub struct Designation {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
 pub enum Designator {
-    #[display("[{0}]", _0)]
+    #[display("[{_0}]")]
     Index(Intern<Expression>),
-    #[display(".{0}", _0)]
+    #[display(".{_0}")]
     Field(Intern<String>),
 }
 
@@ -369,14 +369,14 @@ pub struct FunctionDefinition {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
 pub enum Constant {
     Integer(Intern<String>),
-    #[display("'{0}'", _0)]
+    #[display("'{_0}'")]
     Character(Intern<String>),
     Floating(Intern<String>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
 pub enum StringLiteral {
-    #[display(r#""{0}""#, _0)]
+    #[display(r#""{_0}""#)]
     String(Intern<String>),
     #[display("__func__")]
     FuncName,
@@ -396,77 +396,112 @@ pub enum GenericAssociation {
         type_name: Intern<TypeName>,
         expression: Intern<Expression>,
     },
-    #[display("default: {0}", _0)]
+    #[display("default: {_0}")]
     Default(Intern<Expression>),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Display, enum_assoc::Assoc)]
+#[func(pub const fn precedence(&self) -> u8)]
+#[func(pub const fn is_left_associative(&self) -> bool)]
 pub enum BinaryOperator {
     #[display("+")]
+    #[assoc(precedence = 12, is_left_associative = true)]
     Add,
     #[display("-")]
+    #[assoc(precedence = 12, is_left_associative = true)]
     Sub,
     #[display("*")]
+    #[assoc(precedence = 13, is_left_associative = true)]
     Mul,
     #[display("/")]
+    #[assoc(precedence = 13, is_left_associative = true)]
     Div,
     #[display("%")]
+    #[assoc(precedence = 13, is_left_associative = true)]
     Mod,
     #[display("&")]
+    #[assoc(precedence = 8, is_left_associative = true)]
     And,
     #[display("&&")]
+    #[assoc(precedence = 5, is_left_associative = true)]
     LogicalAnd,
     #[display("|")]
+    #[assoc(precedence = 6, is_left_associative = true)]
     Or,
     #[display("||")]
+    #[assoc(precedence = 4, is_left_associative = true)]
     LogicalOr,
     #[display("^")]
+    #[assoc(precedence = 7, is_left_associative = true)]
     Xor,
     #[display("~")]
+    #[assoc(precedence = 15, is_left_associative = true)]
     Not,
     #[display("!")]
+    #[assoc(precedence = 15, is_left_associative = true)]
     LogicalNot,
     #[display("++")]
+    #[assoc(precedence = 15, is_left_associative = true)]
     Inc,
     #[display("--")]
+    #[assoc(precedence = 15, is_left_associative = true)]
     Dec,
     #[display("==")]
+    #[assoc(precedence = 9, is_left_associative = true)]
     Eq,
     #[display("!=")]
+    #[assoc(precedence = 9, is_left_associative = true)]
     Ne,
     #[display("<")]
+    #[assoc(precedence = 10, is_left_associative = true)]
     Lt,
     #[display(">")]
+    #[assoc(precedence = 10, is_left_associative = true)]
     Gt,
     #[display("<=")]
+    #[assoc(precedence = 10, is_left_associative = true)]
     Le,
     #[display(">=")]
+    #[assoc(precedence = 10, is_left_associative = true)]
     Ge,
     #[display("<<")]
+    #[assoc(precedence = 11, is_left_associative = true)]
     Shl,
     #[display(">>")]
+    #[assoc(precedence = 11, is_left_associative = true)]
     Shr,
     #[display("=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     Assign,
     #[display("+=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     AddAssign,
     #[display("-=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     SubAssign,
     #[display("*=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     MulAssign,
     #[display("/=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     DivAssign,
     #[display("%=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     ModAssign,
     #[display("&=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     AndAssign,
     #[display("|=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     OrAssign,
     #[display("^=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     XorAssign,
     #[display("<<=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     ShlAssign,
     #[display(">>=")]
+    #[assoc(precedence = 2, is_left_associative = false)]
     ShrAssign,
 }
 
@@ -600,7 +635,7 @@ pub enum Statement {
 }
 
 impl IndentDisplay for Statement {
-    fn fmt(&self, f: &mut IndentedFormatter<'_>) -> fmt::Result {
+    fn fmt<'a>(&'a self, f: &mut IndentedFormatter<'a>) -> fmt::Result {
         match self {
             Statement::Expression(expr) => writeln!(f.indented()?, "{expr};"),
             Statement::Return { value } => {
@@ -685,65 +720,107 @@ impl Display for Statement {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, enum_assoc::Assoc)]
+#[func(pub const fn precedence(&self) -> u8)]
 pub enum Expression {
+    #[assoc(precedence = 16)]
     Identifier(Intern<Identifier>),
+    #[assoc(precedence = 16)]
     Constant(Constant),
+    #[assoc(precedence = 16)]
     StringLiteral(StringLiteral),
+    #[assoc(precedence = 16)]
     Generic(GenericSelection),
 
+    #[assoc(precedence = 16)]
     Any(Intern<String>),
 
+    #[assoc(precedence = 1)]
     Comma(VectorSync<Expression>),
+    #[assoc(precedence = 16)]
     Factor(Intern<Expression>),
 
+    #[assoc(precedence = 15)]
     Call {
         func: Intern<Expression>,
         args: Intern<Expression>,
     },
 
+    #[assoc(precedence = 14)]
     Unary {
         op: UnaryOperator,
         arg: Intern<Expression>,
     },
+    #[assoc(precedence = _op.precedence())]
     Binary {
         left: Intern<Expression>,
         op: BinaryOperator,
         right: Intern<Expression>,
     },
+    #[assoc(precedence = 3)]
     Ternary {
         cond: Intern<Expression>,
         then_branch: Intern<Expression>,
         else_branch: Intern<Expression>,
     },
 
+    #[assoc(precedence = 15)]
     Member {
         object: Intern<Expression>,
         field: Intern<String>,
     },
+    #[assoc(precedence = 15)]
     PtrMember {
         object: Intern<Expression>,
         field: Intern<String>,
     },
 
+    #[assoc(precedence = 14)]
     Cast {
         type_name: Intern<TypeName>,
         expr: Intern<Expression>,
     },
 
+    #[assoc(precedence = 15)]
     ArrayAccess {
         expr: Intern<Expression>,
         index: Intern<Expression>,
     },
 
+    #[assoc(precedence = 15)]
     SizeofExpr(Intern<Expression>),
+    #[assoc(precedence = 15)]
     SizeofType(Intern<TypeName>),
+    #[assoc(precedence = 15)]
     AlignofType(Intern<TypeName>),
 
+    #[assoc(precedence = 15)]
     CompoundLiteral {
         type_name: Intern<TypeName>,
         initializer: Intern<Initializer>,
     },
+}
+
+impl Expression {
+    fn wrap_paren_if_needed(&self, parent_precedence: u8, is_left: bool) -> impl Display + '_ {
+        struct Wrapper<'a>(&'a Expression, bool);
+        impl<'a> Display for Wrapper<'a> {
+            fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+                if self.1 {
+                    write!(f, "({})", self.0)
+                } else {
+                    write!(f, "{}", self.0)
+                }
+            }
+        }
+
+        Wrapper(self, {
+            let self_prec = self.precedence();
+            self_prec < parent_precedence
+                || (self_prec == parent_precedence
+                    && matches!(self, Expression::Binary { op, .. } if is_left != op.is_left_associative()))
+        })
+    }
 }
 
 impl Display for Expression {
@@ -756,24 +833,72 @@ impl Display for Expression {
             Expression::Any(name) => write!(f, "{name}"),
             Expression::Comma(exprs) => write!(f, "{}", exprs.iter().format(", ")),
             Expression::Factor(expr) => write!(f, "({expr})"),
-            Expression::Call { func, args } => write!(f, "{func}({args})"),
+            Expression::Call { func, args } => {
+                write!(
+                    f,
+                    "{}({args})",
+                    func.wrap_paren_if_needed(self.precedence(), false)
+                )
+            }
             Expression::Unary { op, arg } => match op {
                 UnaryOperator::Inc { post } | UnaryOperator::Dec { post } if *post => {
-                    write!(f, "{arg}{op}")
+                    write!(
+                        f,
+                        "{}{op}",
+                        arg.wrap_paren_if_needed(self.precedence(), false)
+                    )
                 }
-                _ => write!(f, "{op}{arg}"),
+                _ => write!(
+                    f,
+                    "{op}{}",
+                    arg.wrap_paren_if_needed(self.precedence(), false)
+                ),
             },
-            Expression::Binary { left, op, right } => write!(f, "{left} {op} {right}"),
+            Expression::Binary { left, op, right } => {
+                write!(
+                    f,
+                    "{} {op} {}",
+                    left.wrap_paren_if_needed(op.precedence(), true),
+                    right.wrap_paren_if_needed(op.precedence(), false)
+                )
+            }
             Expression::Ternary {
                 cond,
                 then_branch,
                 else_branch,
-            } => write!(f, "{cond} ? {then_branch} : {else_branch}"),
-            Expression::Member { object, field } => write!(f, "{object}.{field}"),
-            Expression::PtrMember { object, field } => write!(f, "{object}->{field}"),
-            Expression::Cast { type_name, expr } => write!(f, "({type_name}){expr}"),
-            Expression::ArrayAccess { expr: array, index } => write!(f, "{array}[{index}]"),
-            Expression::SizeofExpr(expr) => write!(f, "sizeof {expr}"),
+            } => write!(
+                f,
+                "{} ? {} : {}",
+                cond.wrap_paren_if_needed(3, true),
+                then_branch.wrap_paren_if_needed(3, false),
+                else_branch.wrap_paren_if_needed(3, false)
+            ),
+            Expression::Member { object, field } => write!(
+                f,
+                "{}.{field}",
+                object.wrap_paren_if_needed(self.precedence(), false)
+            ),
+            Expression::PtrMember { object, field } => write!(
+                f,
+                "{}->{field}",
+                object.wrap_paren_if_needed(self.precedence(), false)
+            ),
+            Expression::Cast { type_name, expr } => write!(
+                f,
+                "({type_name}){}",
+                expr.wrap_paren_if_needed(self.precedence(), false)
+            ),
+            Expression::ArrayAccess { expr: array, index } => write!(
+                f,
+                "{}[{}]",
+                array.wrap_paren_if_needed(self.precedence(), false),
+                index.wrap_paren_if_needed(self.precedence(), false)
+            ),
+            Expression::SizeofExpr(expr) => write!(
+                f,
+                "sizeof {}",
+                expr.wrap_paren_if_needed(self.precedence(), false)
+            ),
             Expression::SizeofType(type_name) => write!(f, "sizeof({type_name})"),
             Expression::AlignofType(type_name) => write!(f, "_Alignof({type_name})"),
             Expression::CompoundLiteral {
@@ -949,7 +1074,7 @@ impl Display for DesignatedInitializer {
 }
 
 impl IndentDisplay for TranslationUnit {
-    fn fmt(&self, f: &mut IndentedFormatter<'_>) -> fmt::Result {
+    fn fmt<'a>(&'a self, f: &mut IndentedFormatter<'a>) -> fmt::Result {
         for decl in &self.declarations {
             IndentDisplay::fmt(decl, f)?;
         }
@@ -958,7 +1083,7 @@ impl IndentDisplay for TranslationUnit {
 }
 
 impl IndentDisplay for ExternalDeclaration {
-    fn fmt(&self, f: &mut IndentedFormatter<'_>) -> fmt::Result {
+    fn fmt<'a>(&'a self, f: &mut IndentedFormatter<'a>) -> fmt::Result {
         match self {
             ExternalDeclaration::Function(func) => IndentDisplay::fmt(func, f),
             ExternalDeclaration::Declaration(decl) => IndentDisplay::fmt(decl, f),
@@ -967,7 +1092,7 @@ impl IndentDisplay for ExternalDeclaration {
 }
 
 impl IndentDisplay for FunctionDefinition {
-    fn fmt(&self, f: &mut IndentedFormatter<'_>) -> fmt::Result {
+    fn fmt<'a>(&'a self, f: &mut IndentedFormatter<'a>) -> fmt::Result {
         write!(f.indented()?, "{} ", self.specifiers)?;
 
         match &self.declarator.direct {

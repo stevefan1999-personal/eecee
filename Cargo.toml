@@ -12,6 +12,7 @@ internment = "0.8.6"
 typed-builder = "0.22.0"
 rpds = { version = "1.1.2", default-features = false }
 unicode-id-start = "1.4.0"
+enum-assoc = "1.2.4"
 
 [dev-dependencies]
 indoc = "2.0.6"
