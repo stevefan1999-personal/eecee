@@ -65,8 +65,9 @@ impl FromStr for Identifier {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct TranslationUnit {
+    #[builder(default)]
     pub declarations: VectorSync<ExternalDeclaration>,
 }
 
@@ -86,7 +87,7 @@ pub enum Declaration {
     Empty,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, From, Display)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, From, Display, Default)]
 #[display("{}", self.0.iter().format(" "))]
 #[repr(transparent)]
 pub struct SpecifierList(VectorSync<Specifier>);
@@ -94,6 +95,7 @@ pub struct SpecifierList(VectorSync<Specifier>);
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct InitDeclarator {
     pub declarator: Declarator,
+    #[builder(default)]
     pub initializer: Option<Initializer>,
 }
 
@@ -195,7 +197,9 @@ pub enum Specifier {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct StructOrUnionSpecifier {
+    #[builder(default)]
     pub name: Option<Intern<Identifier>>,
+    #[builder(default)]
     pub declarations: Option<VectorSync<StructDeclaration>>,
 }
 
@@ -229,18 +233,22 @@ pub struct EnumSpecifier {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct Enumerator {
     pub name: Intern<Identifier>,
+    #[builder(default)]
     pub value: Option<Intern<Expression>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
 pub struct Declarator {
+    #[builder(default)]
     pub pointer: Option<Pointer>,
     pub direct: DirectDeclarator,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct Pointer {
+    #[builder(default)]
     pub qualifiers: VectorSync<TypeQualifier>,
+    #[builder(default)]
     pub next: Option<Intern<Pointer>>,
 }
 
@@ -284,15 +292,19 @@ pub enum ArraySize {
     Expression(Intern<Expression>),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct ParameterTypeList {
+    #[builder(default)]
     pub parameters: VectorSync<ParameterDeclaration>,
+    #[builder(default)]
     pub variadic: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct ParameterDeclaration {
+    #[builder(default)]
     pub specifiers: SpecifierList,
+    #[builder(default)]
     pub declarator: Option<ParameterDeclarator>,
 }
 
@@ -302,9 +314,11 @@ pub enum ParameterDeclarator {
     Abstract(AbstractDeclarator),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct AbstractDeclarator {
+    #[builder(default)]
     pub pointer: Option<Pointer>,
+    #[builder(default)]
     pub direct: Option<DirectAbstractDeclarator>,
 }
 
@@ -322,9 +336,11 @@ pub enum DirectAbstractDeclarator {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct TypeName {
+    #[builder(default)]
     pub specifiers: SpecifierList,
+    #[builder(default)]
     pub declarator: Option<AbstractDeclarator>,
 }
 
@@ -518,9 +534,11 @@ pub enum UnaryOperator {
     Dec { post: bool },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, TypedBuilder, Default)]
 pub struct CompoundStatement {
+    #[builder(default)]
     pub declarations: VectorSync<Declaration>,
+    #[builder(default)]
     pub statements: VectorSync<Statement>,
 }
 

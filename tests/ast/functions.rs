@@ -9,7 +9,6 @@ fn test_function_definition_display_no_params_no_body() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)].into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "foo".parse().unwrap(),
@@ -44,7 +43,6 @@ fn test_function_definition_display_with_params() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "add".parse().unwrap(),
@@ -60,7 +58,6 @@ fn test_function_definition_display_with_params() {
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
-                                                .pointer(None)
                                                 .direct(DirectDeclarator::Identifier(Some(
                                                     Intern::new("a".parse().unwrap()),
                                                 )))
@@ -76,7 +73,6 @@ fn test_function_definition_display_with_params() {
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
-                                                .pointer(None)
                                                 .direct(DirectDeclarator::Identifier(Some(
                                                     Intern::new("b".parse().unwrap()),
                                                 )))
@@ -116,7 +112,6 @@ fn test_function_definition_display_with_body() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "main".parse().unwrap(),
@@ -148,7 +143,6 @@ fn test_function_definition_display_complex() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "complex_func".parse().unwrap(),
@@ -164,7 +158,6 @@ fn test_function_definition_display_complex() {
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
-                                                .pointer(None)
                                                 .direct(DirectDeclarator::Identifier(Some(
                                                     Intern::new("a".parse().unwrap()),
                                                 )))
@@ -180,12 +173,7 @@ fn test_function_definition_display_complex() {
                                         )
                                         .declarator(Some(ParameterDeclarator::Declarator(
                                             Declarator::builder()
-                                                .pointer(Some(
-                                                    Pointer::builder()
-                                                        .qualifiers(vector_sync![])
-                                                        .next(None)
-                                                        .build(),
-                                                ))
+                                                .pointer(Some(Pointer::default()))
                                                 .direct(DirectDeclarator::Identifier(Some(
                                                     Intern::new("b".parse().unwrap()),
                                                 )))
@@ -208,7 +196,6 @@ fn test_function_definition_display_complex() {
                         InitDeclarator::builder()
                             .declarator(
                                 Declarator::builder()
-                                    .pointer(None)
                                     .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                         "result".parse().unwrap()
                                     ))))
@@ -246,7 +233,6 @@ fn test_pretty_print_function_definition() {
         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "main".parse().unwrap(),

@@ -21,13 +21,11 @@ fn test_function_pointer_returning_function_pointer() {
                 .push_back(
                     ParameterDeclaration::builder()
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Float)].into())
-                        .declarator(None)
                         .build(),
                 )
                 .push_back(
                     ParameterDeclaration::builder()
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Double)].into())
-                        .declarator(None)
                         .build(),
                 ),
         )
@@ -41,7 +39,6 @@ fn test_function_pointer_returning_function_pointer() {
                 .push_back(
                     ParameterDeclaration::builder()
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
-                        .declarator(None)
                         .build(),
                 )
                 .push_back(
@@ -49,13 +46,7 @@ fn test_function_pointer_returning_function_pointer() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Char)].into())
                         .declarator(Some(ParameterDeclarator::Abstract(
                             AbstractDeclarator::builder()
-                                .pointer(Some(
-                                    Pointer::builder()
-                                        .qualifiers(vector_sync![])
-                                        .next(None)
-                                        .build(),
-                                ))
-                                .direct(None)
+                                .pointer(Some(Pointer::default()))
                                 .build(),
                         )))
                         .build(),
@@ -67,12 +58,7 @@ fn test_function_pointer_returning_function_pointer() {
     // (*complex) - pointer to function
     let inner_ptr_decl = DirectDeclarator::Declarator(Intern::new(
         Declarator::builder()
-            .pointer(Some(
-                Pointer::builder()
-                    .qualifiers(vector_sync![])
-                    .next(None)
-                    .build(),
-            ))
+            .pointer(Some(Pointer::default()))
             .direct(DirectDeclarator::Identifier(Some(Intern::new(
                 "complex".parse().unwrap(),
             ))))
@@ -87,18 +73,10 @@ fn test_function_pointer_returning_function_pointer() {
 
     // The whole thing wrapped in another pointer and function
     let declarator = Declarator::builder()
-        .pointer(Some(
-            Pointer::builder()
-                .qualifiers(vector_sync![])
-                .next(None)
-                .build(),
-        ))
+        .pointer(Some(Pointer::default()))
         .direct(DirectDeclarator::Function {
             declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(
-                Declarator::builder()
-                    .pointer(None)
-                    .direct(outer_func)
-                    .build(),
+                Declarator::builder().direct(outer_func).build(),
             ))),
             params: inner_params,
         })
@@ -106,12 +84,8 @@ fn test_function_pointer_returning_function_pointer() {
 
     let decl = Declaration::Declaration {
         specifiers: specs.into(),
-        declarators: vector_sync![].push_back(
-            InitDeclarator::builder()
-                .declarator(declarator)
-                .initializer(None)
-                .build(),
-        ),
+        declarators: vector_sync![]
+            .push_back(InitDeclarator::builder().declarator(declarator).build()),
     };
 
     let printer = IndentContext::new("    ");
@@ -313,12 +287,7 @@ fn test_duffs_device() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
-                                .pointer(Some(
-                                    Pointer::builder()
-                                        .qualifiers(vector_sync![])
-                                        .next(None)
-                                        .build(),
-                                ))
+                                .pointer(Some(Pointer::default()))
                                 .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                     "to".parse().unwrap(),
                                 ))))
@@ -331,12 +300,7 @@ fn test_duffs_device() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Short)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
-                                .pointer(Some(
-                                    Pointer::builder()
-                                        .qualifiers(vector_sync![])
-                                        .next(None)
-                                        .build(),
-                                ))
+                                .pointer(Some(Pointer::default()))
                                 .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                     "from".parse().unwrap(),
                                 ))))
@@ -349,7 +313,6 @@ fn test_duffs_device() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
-                                .pointer(None)
                                 .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                     "count".parse().unwrap(),
                                 ))))
@@ -461,7 +424,6 @@ fn test_duffs_device() {
         .specifiers(specs.into())
         .declarator(
             Declarator::builder()
-                .pointer(None)
                 .direct(DirectDeclarator::Function {
                     declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                         "send".parse().unwrap(),
@@ -479,7 +441,6 @@ fn test_duffs_device() {
                         InitDeclarator::builder()
                             .declarator(
                                 Declarator::builder()
-                                    .pointer(None)
                                     .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                         "n".parse().unwrap()
                                     ))))
@@ -653,13 +614,7 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(
                             AbstractDeclarator::builder()
-                                .pointer(Some(
-                                    Pointer::builder()
-                                        .qualifiers(vector_sync![])
-                                        .next(None)
-                                        .build(),
-                                ))
-                                .direct(None)
+                                .pointer(Some(Pointer::default()))
                                 .build(),
                         ))
                         .build(),
@@ -673,13 +628,7 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                                 )
                                 .declarator(Some(
                                     AbstractDeclarator::builder()
-                                        .pointer(Some(
-                                            Pointer::builder()
-                                                .qualifiers(vector_sync![])
-                                                .next(None)
-                                                .build(),
-                                        ))
-                                        .direct(None)
+                                        .pointer(Some(Pointer::default()))
                                         .build(),
                                 ))
                                 .build(),
@@ -700,12 +649,10 @@ fn test_pointer_arithmetic_with_casts_and_dereferencing() {
                                     vector_sync![Specifier::Type(TypeSpecifier::Struct(
                                         StructOrUnionSpecifier::builder()
                                             .name(Some(Intern::new("data".parse().unwrap())))
-                                            .declarations(None)
                                             .build(),
                                     ))]
                                     .into(),
                                 )
-                                .declarator(None)
                                 .build(),
                         ))),
                     }),

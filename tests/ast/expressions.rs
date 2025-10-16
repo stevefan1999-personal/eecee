@@ -318,12 +318,10 @@ fn test_compound_literal() {
                 vector_sync![Specifier::Type(TypeSpecifier::Struct(
                     StructOrUnionSpecifier::builder()
                         .name(Some(Intern::new("point".parse().unwrap())))
-                        .declarations(None)
                         .build(),
                 ))]
                 .into(),
             )
-            .declarator(None)
             .build(),
     );
 

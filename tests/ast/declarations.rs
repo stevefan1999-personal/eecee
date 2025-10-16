@@ -35,7 +35,7 @@ fn test_declaration_empty() {
 #[test]
 fn test_declaration_with_init_declarator() {
     let direct = DirectDeclarator::Identifier(Some(Intern::new("x".parse().unwrap())));
-    let declarator = Declarator::builder().pointer(None).direct(direct).build();
+    let declarator = Declarator::builder().direct(direct).build();
     let init = Intern::new(Expression::Any(Intern::new("10".to_string())));
     let init_decl = InitDeclarator::builder()
         .declarator(declarator)
@@ -56,7 +56,7 @@ fn test_declaration_with_init_declarator() {
 #[test]
 fn test_function_definition_simple() {
     let direct = DirectDeclarator::Identifier(Some(Intern::new("test".parse().unwrap())));
-    let declarator = Declarator::builder().pointer(None).direct(direct).build();
+    let declarator = Declarator::builder().direct(direct).build();
 
     let body = CompoundStatement::builder()
         .declarations(vector_sync![])
@@ -114,7 +114,6 @@ fn test_static_assert() {
             left: Intern::new(Expression::SizeofType(Intern::new(
                 TypeName::builder()
                     .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
-                    .declarator(None)
                     .build(),
             ))),
             op: BinaryOperator::Eq,
@@ -142,10 +141,7 @@ fn test_static_assert() {
 fn test_function_pointer_declaration() {
     // int (*callback)(void *data, int code);
 
-    let ptr = Pointer::builder()
-        .qualifiers(vector_sync![])
-        .next(None)
-        .build();
+    let ptr = Pointer::default();
 
     let params = ParameterTypeList::builder()
         .parameters(
@@ -155,12 +151,7 @@ fn test_function_pointer_declaration() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Void)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
-                                .pointer(Some(
-                                    Pointer::builder()
-                                        .qualifiers(vector_sync![])
-                                        .next(None)
-                                        .build(),
-                                ))
+                                .pointer(Some(Pointer::default()))
                                 .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                     "data".parse().unwrap(),
                                 ))))
@@ -173,7 +164,6 @@ fn test_function_pointer_declaration() {
                         .specifiers(vector_sync![Specifier::Type(TypeSpecifier::Int)].into())
                         .declarator(Some(ParameterDeclarator::Declarator(
                             Declarator::builder()
-                                .pointer(None)
                                 .direct(DirectDeclarator::Identifier(Some(Intern::new(
                                     "code".parse().unwrap(),
                                 ))))
@@ -190,7 +180,6 @@ fn test_function_pointer_declaration() {
         .direct(DirectDeclarator::Function {
             declarator: Intern::new(DirectDeclarator::Declarator(Intern::new(
                 Declarator::builder()
-                    .pointer(None)
                     .direct(DirectDeclarator::Identifier(Some(Intern::new(
                         "callback".parse().unwrap(),
                     ))))
@@ -202,12 +191,7 @@ fn test_function_pointer_declaration() {
 
     let decl = Declaration::Declaration {
         specifiers: vector_sync![Specifier::Type(TypeSpecifier::Int)].into(),
-        declarators: vector_sync![
-            InitDeclarator::builder()
-                .declarator(declarator)
-                .initializer(None)
-                .build()
-        ],
+        declarators: vector_sync![InitDeclarator::builder().declarator(declarator).build()],
     };
 
     let printer = IndentContext::new("    ");
@@ -223,15 +207,11 @@ fn test_function_definition_with_old_style_declarations() {
     let specs = vector_sync![Specifier::Type(TypeSpecifier::Int)];
 
     let declarator = Declarator::builder()
-        .pointer(None)
         .direct(DirectDeclarator::Function {
             declarator: Intern::new(DirectDeclarator::Identifier(Some(Intern::new(
                 "oldstyle".parse().unwrap(),
             )))),
-            params: ParameterTypeList::builder()
-                .parameters(vector_sync![])
-                .variadic(false)
-                .build(),
+            params: ParameterTypeList::default(),
         })
         .build();
 
@@ -242,13 +222,11 @@ fn test_function_definition_with_old_style_declarations() {
             InitDeclarator::builder()
                 .declarator(
                     Declarator::builder()
-                        .pointer(None)
                         .direct(DirectDeclarator::Identifier(Some(Intern::new(
                             "x".parse().unwrap()
                         ))))
                         .build()
                 )
-                .initializer(None)
                 .build()
         ],
     };
